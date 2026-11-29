@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -39,13 +38,15 @@ hide() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/cpu-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/cpu-revamped" "$@"
 }
 
 tool_by_name() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} cpu-revamped version
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" cpu-revamped version
 }
 
 on_tty() {
@@ -61,10 +62,10 @@ answers() {
 
 @test "cli - version prints the name and version, then the tmux version" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  tool version
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" tool version
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -109,10 +110,10 @@ answers() {
 
 @test "cli - help is drawn with gum format where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool --help
+  REVAMPED_TEST_GUM="${gum}" tool --help
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -121,10 +122,10 @@ answers() {
 
 @test "cli - doctor lists every tool and exits 0" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.6
+  local tmux_version=3.6
 
   # Act
-  tool doctor
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" tool doctor
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -148,10 +149,10 @@ answers() {
 
 @test "cli - doctor draws a table and a closing sentence where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool doctor
+  REVAMPED_TEST_GUM="${gum}" tool doctor
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -160,11 +161,11 @@ answers() {
 
 @test "cli - doctor names the missing tools where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  hide date
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" hide date
 
   # Act
-  tool doctor
+  REVAMPED_TEST_GUM="${gum}" tool doctor
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -221,10 +222,10 @@ answers() {
 
 @test "cli - --theme=NAME picks the theme" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool --theme=nord help
+  REVAMPED_TEST_GUM="${gum}" tool --theme=nord help
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -233,10 +234,11 @@ answers() {
 
 @test "cli - the tool's environment variable picks the theme" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 CPU_REVAMPED_THEME=catppuccin-latte
+  local gum=1
+  export CPU_REVAMPED_THEME=catppuccin-latte
 
   # Act
-  tool help
+  REVAMPED_TEST_GUM="${gum}" tool help
 
   # Assert
   grep -q '^format --theme light' "${REVAMPED_TEST_GUM_LOG}"
@@ -244,10 +246,11 @@ answers() {
 
 @test "cli - KODOUGU_THEME picks the theme when the tool's variable is unset" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 KODOUGU_THEME=dracula
+  local gum=1
+  export KODOUGU_THEME=dracula
 
   # Act
-  tool help
+  REVAMPED_TEST_GUM="${gum}" tool help
 
   # Assert
   grep -q '^format --theme dracula' "${REVAMPED_TEST_GUM_LOG}"
@@ -255,11 +258,11 @@ answers() {
 
 @test "cli - the tmux option picks the theme when nothing else does" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  tmux set-option -gq @revamped_theme tokyo-night
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" tmux set-option -gq @revamped_theme tokyo-night
 
   # Act
-  tool help
+  REVAMPED_TEST_GUM="${gum}" tool help
 
   # Assert
   grep -q '^format --theme tokyo-night' "${REVAMPED_TEST_GUM_LOG}"
@@ -279,11 +282,11 @@ answers() {
 
 @test "cli - the gum menu runs doctor" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Check this machine"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Check this machine"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -292,11 +295,11 @@ answers() {
 
 @test "cli - the gum menu shows help" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers Help
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers Help
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -305,11 +308,11 @@ answers() {
 
 @test "cli - a cancelled gum menu exits 1" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers '<cancel>'
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers '<cancel>'
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -416,10 +419,10 @@ answers() {
 
 @test "cli - a usage error is a log line where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool bogus
+  REVAMPED_TEST_GUM="${gum}" tool bogus
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -443,7 +446,8 @@ answers() {
 
 @test "cli - an inherited internal variable is ignored" {
   # Arrange
-  export REVAMPED_UI_THEME=solarized REVAMPED_UI_NAME=impostor
+  export REVAMPED_UI_THEME=solarized
+  export REVAMPED_UI_NAME=impostor
 
   # Act
   tool version
@@ -455,11 +459,13 @@ answers() {
 
 @test "cli - the tool's accent variable colours the header" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 CPU_REVAMPED_ACCENT="#112233" KODOUGU_ACCENT="#445566"
-  answers Help
+  local gum=1
+  local cpu_revamped_accent="#112233"
+  local kodougu_accent="#445566"
+  REVAMPED_TEST_GUM="${gum}" CPU_REVAMPED_ACCENT="${cpu_revamped_accent}" KODOUGU_ACCENT="${kodougu_accent}" answers Help
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" CPU_REVAMPED_ACCENT="${cpu_revamped_accent}" KODOUGU_ACCENT="${kodougu_accent}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -468,11 +474,12 @@ answers() {
 
 @test "cli - KODOUGU_ACCENT colours the header when the tool's accent is unset" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 KODOUGU_ACCENT="#445566"
-  answers Help
+  local gum=1
+  local kodougu_accent="#445566"
+  REVAMPED_TEST_GUM="${gum}" KODOUGU_ACCENT="${kodougu_accent}" answers Help
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" KODOUGU_ACCENT="${kodougu_accent}" tool
 
   # Assert
   grep -q -- '--foreground #445566 --bold -- cpu-revamped' "${REVAMPED_TEST_GUM_LOG}"
@@ -480,10 +487,10 @@ answers() {
 
 @test "cli - a malformed accent is a bad value" {
   # Arrange
-  export CPU_REVAMPED_ACCENT=purple
+  local cpu_revamped_accent=purple
 
   # Act
-  tool version
+  CPU_REVAMPED_ACCENT="${cpu_revamped_accent}" tool version
 
   # Assert
   [[ "${status}" -eq 1 ]]

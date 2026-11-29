@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -156,4 +155,27 @@ everything() {
   table=$(tmux list-keys -T prefix)
   run grep -c 'cpu-revamped' <<<"${table}"
   [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working and turns the placeholder into its published option" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${CPU_REVAMPED_SETTINGS}" | cut -f 1 && printf "%s\n" ${CPU_REVAMPED_LIVE:-}' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@cpu_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+  tmux set-option -g @cpu_revamped_render options
+  tmux set-option -g status-right '#{cpu_percentage} end'
+
+  # Act
+  tmux run-shell "'${ROOT}/cpu-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == '#{E:@cpu_revamped_out_percentage} end' ]]
 }

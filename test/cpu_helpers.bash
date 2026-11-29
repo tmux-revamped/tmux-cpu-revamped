@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -104,8 +103,8 @@ case "$*" in
 "-n hw.cpufrequency") name=cpufreq ;;
 *) exit 1 ;;
 esac
-[ -f "'"${FAKE}"'/sysctl.${name}" ] || exit 1
-exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/sysctl.${name}"'
+[ -f "'"${FAKE}/sysctl.\${name}\" ] || exit 1
+exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}""/sysctl.\${name}\""
 }
 
 mac_host() {
@@ -129,26 +128,26 @@ CPU usage: 25.0% user, 15.0% sys, 60.0% idle}"
 
 proc_file() {
   printf '%s\n' "$2" >"${FAKE}/proc.$1"
-  quiet cat 'case "$1" in
+  quiet cat "case \"\$1\" in
 /proc/stat) name=stat ;;
 /proc/cpuinfo) name=cpuinfo ;;
 /proc/loadavg) name=loadavg ;;
 */cpufreq/scaling_cur_freq) name=scaling ;;
 */cpufreq/scaling_governor) name=governor ;;
 */thermal_throttle/*_throttle_count) name=throttlecount ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+*) exec \"${BATS_TEST_TMPDIR}/farm/cat\" \"\$@\" ;;
 esac
-printf "cat %s\n" "$1" >>"'"${FAKE}"'/asked"
-if [ "${name}" = stat ] && [ -f "'"${FAKE}"'/proc.stat.1" ]; then
+printf \"cat %s\\n\" \"\$1\" >>\"${FAKE}/asked\"
+if [ \"\${name}\" = stat ] && [ -f \"${FAKE}"'/proc.stat.1" ]; then
   count=0
-  [ ! -f "'"${FAKE}"'/stat.count" ] || read -r count <"'"${FAKE}"'/stat.count"
-  count=$((count + 1))
-  printf "%s\n" "${count}" >"'"${FAKE}"'/stat.count"
-  [ "${count}" -lt 2 ] || rm -f "'"${FAKE}"'/stat.count"
-  exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.stat.${count}"
+  [ ! -f "'"${FAKE}"'/stat.count" ] || read -r count <"'"${FAKE}/stat.count\"
+  count=\$((count + 1))
+  printf \"%s\\n\" \"\${count}\" >\"${FAKE}/stat.count\"
+  [ \"\${count}\" -lt 2 ] || rm -f \"${FAKE}"'/stat.count"
+  exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}/proc.stat.\${count}\"
 fi
-[ -f "'"${FAKE}"'/proc.${name}" ] || exit 1
-exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.${name}"'
+[ -f \"${FAKE}/proc.\${name}\" ] || exit 1
+exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}""/proc.\${name}\""
 }
 
 busy() {
@@ -335,8 +334,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/cpu-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/cpu-revamped" "$@"
 }
 
 tool_path() {
@@ -349,9 +349,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

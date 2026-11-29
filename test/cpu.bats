@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/cpu_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/cpu_helpers.bash"
@@ -9,7 +8,7 @@ shown() {
 }
 
 each() {
-  lib_run cpu 'cpu_revamped_load; for metric in '"$1"'; do cpu_revamped_show "${metric}"; done'
+  lib_run cpu 'cpu_revamped_load; for metric in '"$1""; do cpu_revamped_show \"\${metric}\"; done"
 }
 
 status_of() {
@@ -79,7 +78,7 @@ stored() {
 
 @test "cpu - the icon is one, two or three bars as the load crosses 30 and 80 percent" {
   # Arrange
-  local script='cpu_revamped_load; for percent in 29 30 79 80; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show icon; done'
+  local script="cpu_revamped_load; for percent in 29 30 79 80; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show icon; done"
 
   # Act
   lib_run cpu "${script}"
@@ -102,7 +101,7 @@ stored() {
   option low_bg_color '#[bg=black]'
   option medium_bg_color '#[bg=blue]'
   option high_bg_color '#[bg=white]'
-  local script='cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show icon; cpu_revamped_show fg_color; cpu_revamped_show bg_color; done'
+  local script="cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show icon; cpu_revamped_show fg_color; cpu_revamped_show bg_color; done"
 
   # Act
   lib_run cpu "${script}"
@@ -118,7 +117,7 @@ stored() {
   option high_fg_color high
   option medium_thresh 10
   option high_thresh 20
-  local script='cpu_revamped_load; for percent in 9 10 20; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show fg_color; done; CPU_REVAMPED_S_medium_thresh=x; CPU_REVAMPED_S_high_thresh=y; for percent in 20 30 80; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show fg_color; done'
+  local script="cpu_revamped_load; for percent in 9 10 20; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show fg_color; done; CPU_REVAMPED_S_medium_thresh=x; CPU_REVAMPED_S_high_thresh=y; for percent in 20 30 80; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show fg_color; done"
 
   # Act
   lib_run cpu "${script}"
@@ -138,7 +137,7 @@ stored() {
   option temp_low_bg_color '#[bg=black]'
   option temp_medium_bg_color '#[bg=blue]'
   option temp_high_bg_color '#[bg=white]'
-  local script='cpu_revamped_load; for temp in 64 65 79 80; do CPU_REVAMPED_S_temp="${temp}"; cpu_revamped_show temp_icon; cpu_revamped_show temp_fg_color; cpu_revamped_show temp_bg_color; done'
+  local script="cpu_revamped_load; for temp in 64 65 79 80; do CPU_REVAMPED_S_temp=\"\${temp}\"; cpu_revamped_show temp_icon; cpu_revamped_show temp_fg_color; cpu_revamped_show temp_bg_color; done"
 
   # Act
   lib_run cpu "${script}"
@@ -154,7 +153,7 @@ stored() {
   option temp_high_icon high
   option temp_medium_thresh 40
   option temp_high_thresh 50
-  local script='cpu_revamped_load; for temp in 39 40 50; do CPU_REVAMPED_S_temp="${temp}"; cpu_revamped_show temp_icon; done; CPU_REVAMPED_S_temp_medium_thresh=x; CPU_REVAMPED_S_temp_high_thresh=y; for temp in 64 65 80; do CPU_REVAMPED_S_temp="${temp}"; cpu_revamped_show temp_icon; done'
+  local script="cpu_revamped_load; for temp in 39 40 50; do CPU_REVAMPED_S_temp=\"\${temp}\"; cpu_revamped_show temp_icon; done; CPU_REVAMPED_S_temp_medium_thresh=x; CPU_REVAMPED_S_temp_high_thresh=y; for temp in 64 65 80; do CPU_REVAMPED_S_temp=\"\${temp}\"; cpu_revamped_show temp_icon; done"
 
   # Act
   lib_run cpu "${script}"
@@ -215,7 +214,7 @@ stored() {
   option medium_fg_color medium
   option high_fg_color high
   option count 8
-  local script='cpu_revamped_load; for load in 1 5.7 6 16 8; do CPU_REVAMPED_S_load="${load}"; cpu_revamped_show load_color; done'
+  local script="cpu_revamped_load; for load in 1 5.7 6 16 8; do CPU_REVAMPED_S_load=\"\${load}\"; cpu_revamped_show load_color; done"
 
   # Act
   lib_run cpu "${script}"
@@ -229,7 +228,7 @@ stored() {
   option low_fg_color low
   option medium_fg_color medium
   option high_fg_color high
-  local script='cpu_revamped_load; CPU_REVAMPED_S_load=1.5; for count in "" x 0; do CPU_REVAMPED_S_count="${count}"; cpu_revamped_show load_color; done; CPU_REVAMPED_S_count=8; CPU_REVAMPED_S_load_medium_ratio=0.25; CPU_REVAMPED_S_load_high_ratio=0.5; for load in 1 3 5; do CPU_REVAMPED_S_load="${load}"; cpu_revamped_show load_color; done'
+  local script="cpu_revamped_load; CPU_REVAMPED_S_load=1.5; for count in \"\" x 0; do CPU_REVAMPED_S_count=\"\${count}\"; cpu_revamped_show load_color; done; CPU_REVAMPED_S_count=8; CPU_REVAMPED_S_load_medium_ratio=0.25; CPU_REVAMPED_S_load_high_ratio=0.5; for load in 1 3 5; do CPU_REVAMPED_S_load=\"\${load}\"; cpu_revamped_show load_color; done"
 
   # Act
   lib_run cpu "${script}"
@@ -240,7 +239,7 @@ stored() {
 
 @test "cpu - the alert shows while the load or the temperature is high" {
   # Arrange
-  local script='cpu_revamped_load; for pair in "10 40" "80 40" "10 80" "79 79"; do CPU_REVAMPED_S_percent="${pair% *}"; CPU_REVAMPED_S_temp="${pair#* }"; printf "[%s]" "${pair}"; cpu_revamped_show alert; done'
+  local script="cpu_revamped_load; for pair in \"10 40\" \"80 40\" \"10 80\" \"79 79\"; do CPU_REVAMPED_S_percent=\"\${pair% *}\"; CPU_REVAMPED_S_temp=\"\${pair#* }\"; printf \"[%s]\" \"\${pair}\"; cpu_revamped_show alert; done"
 
   # Act
   lib_run cpu "${script}"
@@ -254,7 +253,7 @@ stored() {
   option alert_icon ALERT
   option high_thresh 50
   option temp_high_thresh 60
-  local script='cpu_revamped_load; for pair in "49 59" "50 59" "49 60" "x 59" "49 y"; do CPU_REVAMPED_S_percent="${pair% *}"; CPU_REVAMPED_S_temp="${pair#* }"; printf "[%s]" "${pair}"; cpu_revamped_show alert; done'
+  local script="cpu_revamped_load; for pair in \"49 59\" \"50 59\" \"49 60\" \"x 59\" \"49 y\"; do CPU_REVAMPED_S_percent=\"\${pair% *}\"; CPU_REVAMPED_S_temp=\"\${pair#* }\"; printf \"[%s]\" \"\${pair}\"; cpu_revamped_show alert; done"
 
   # Act
   lib_run cpu "${script}"
@@ -626,7 +625,7 @@ stored() {
 
 @test "cpu - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(cpu_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if cpu_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(cpu_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if cpu_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run cpu "${script}"

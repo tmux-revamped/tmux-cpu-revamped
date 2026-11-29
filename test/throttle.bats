@@ -1,11 +1,10 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/cpu_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/cpu_helpers.bash"
 
 sample() {
-  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}"'"; CPU_REVAMPED_WANT="'"${1:-throttle}"'"; cpu_revamped_load; cpu_revamped_refresh; printf "stored=%s\n" "${CPU_REVAMPED_STORED}"'
+  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}"'"; CPU_REVAMPED_WANT="'"${1:-throttle}""\"; cpu_revamped_load; cpu_revamped_refresh; printf \"stored=%s\\n\" \"\${CPU_REVAMPED_STORED}\""
 }
 
 shown() {

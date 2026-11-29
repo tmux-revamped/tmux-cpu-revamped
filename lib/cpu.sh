@@ -3,19 +3,19 @@
 [ -n "${CPU_REVAMPED_CPU_LOADED:-}" ] && return 0
 CPU_REVAMPED_CPU_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
-# shellcheck source=SCRIPTDIR/notify.sh
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
 . "${REVAMPED_LIB}/notify.sh"
 
 cpu_revamped_format() {
@@ -23,26 +23,18 @@ cpu_revamped_format() {
 }
 
 cpu_revamped_resolve() {
-  env | CPU_REVAMPED_ROWS="${CPU_REVAMPED_SETTINGS}" CPU_REVAMPED_VALUES="$1" awk -v live="${CPU_REVAMPED_LIVE}" '
+  cpu_revamped_resolve_rows="${CPU_REVAMPED_SETTINGS}" cpu_revamped_resolve_values="$1" awk -v live="${CPU_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["CPU_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["CPU_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["cpu_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["cpu_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["CPU_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "CPU_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -51,17 +43,16 @@ cpu_revamped_resolve() {
 }
 
 cpu_revamped_setting_rows() {
-  cpu_revamped_setting_rows_format=$(cpu_revamped_format)
-  cpu_revamped_setting_rows_live=$(tmux display-message -p "${cpu_revamped_setting_rows_format}" 2>/dev/null) || cpu_revamped_setting_rows_live=""
+  cpu_revamped_setting_rows_format=$(cpu_revamped_format) || return
+  cpu_revamped_setting_rows_live=$(revamped_tmux_fields "${cpu_revamped_setting_rows_format}") || return
   cpu_revamped_resolve "${cpu_revamped_setting_rows_live}"
 }
 
 cpu_revamped_load() {
-  cpu_revamped_load_values=$(cpu_revamped_setting_rows)
+  cpu_revamped_load_values=$(cpu_revamped_setting_rows) || return
   while IFS='	' read -r cpu_revamped_load_name cpu_revamped_load_value; do
-    IFS= read -r "CPU_REVAMPED_S_${cpu_revamped_load_name}" <<EOF
-${cpu_revamped_load_value}
-EOF
+    revamped_tmux_decode "${cpu_revamped_load_value}" || return
+    eval "CPU_REVAMPED_S_${cpu_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${cpu_revamped_load_values}
 EOF
@@ -173,7 +164,7 @@ cpu_revamped_bindings() {
 }
 
 cpu_revamped_setting_name() {
-  cpu_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  cpu_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${CPU_REVAMPED_NAMES} " in
   *" ${cpu_revamped_setting_name_raw} "*) printf '%s\n' "${cpu_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -197,7 +188,7 @@ cpu_revamped_job_quote() {
 }
 
 cpu_revamped_carried() {
-  cpu_revamped_carried_set=$(env | sed -n 's/^CPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  cpu_revamped_carried_set=$(env | sed -n 's/^CPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${cpu_revamped_carried_set}" ] || return 0
   printf '%s\n' "${cpu_revamped_carried_set}" | CPU_REVAMPED_WANTED="${CPU_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["CPU_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -220,13 +211,13 @@ cpu_revamped_carried() {
 
 cpu_revamped_tools() {
   cpu_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/cpu-revamped"
-  CPU_REVAMPED_TOOL=$(cpu_revamped_literal "${cpu_revamped_tools_path}")
-  CPU_REVAMPED_JOB=$(cpu_revamped_job_quote "${cpu_revamped_tools_path}")
-  cpu_revamped_tools_rows=$(cpu_revamped_carried)
+  CPU_REVAMPED_TOOL=$(cpu_revamped_literal "${cpu_revamped_tools_path}") || return
+  CPU_REVAMPED_JOB=$(cpu_revamped_job_quote "${cpu_revamped_tools_path}") || return
+  cpu_revamped_tools_rows=$(cpu_revamped_carried) || return
   while IFS='	' read -r cpu_revamped_tools_flag cpu_revamped_tools_value; do
     [ -n "${cpu_revamped_tools_flag}" ] || continue
-    CPU_REVAMPED_TOOL="${CPU_REVAMPED_TOOL} --${cpu_revamped_tools_flag} $(cpu_revamped_literal "${cpu_revamped_tools_value}")"
-    CPU_REVAMPED_JOB="${CPU_REVAMPED_JOB} --${cpu_revamped_tools_flag} $(cpu_revamped_job_quote "${cpu_revamped_tools_value}")"
+    CPU_REVAMPED_TOOL="${CPU_REVAMPED_TOOL} --${cpu_revamped_tools_flag} $(cpu_revamped_literal "${cpu_revamped_tools_value}")" || return
+    CPU_REVAMPED_JOB="${CPU_REVAMPED_JOB} --${cpu_revamped_tools_flag} $(cpu_revamped_job_quote "${cpu_revamped_tools_value}")" || return
   done <<EOF
 ${cpu_revamped_tools_rows}
 EOF
@@ -305,7 +296,7 @@ cpu_revamped_raw_macos() {
 cpu_revamped_raw_percent() {
   if revamped_is_linux; then
     cpu_revamped_raw_read stat1 cat /proc/stat
-    cpu_revamped_pause
+    cpu_revamped_pause || return
     cpu_revamped_raw_read stat2 cat /proc/stat
   elif revamped_is_macos; then
     cpu_revamped_raw_macos
@@ -492,11 +483,11 @@ cpu_revamped_temp_istats() {
 
 cpu_revamped_temp_macos() {
   if revamped_is_apple_silicon && revamped_has_command macmon; then
-    cpu_revamped_temp_macmon
+    cpu_revamped_temp_macmon || return
   fi
   if [ -z "${CPU_REVAMPED_F_temp}" ] && revamped_has_command osx-cpu-temp; then
     cpu_revamped_temp_macos_text=$(osx-cpu-temp 2>/dev/null) || cpu_revamped_temp_macos_text=""
-    CPU_REVAMPED_F_temp=$(cpu_revamped_round "${cpu_revamped_temp_macos_text}")
+    CPU_REVAMPED_F_temp=$(cpu_revamped_round "${cpu_revamped_temp_macos_text}") || return
   fi
   if [ -z "${CPU_REVAMPED_F_temp}" ] && revamped_has_command istats; then
     cpu_revamped_temp_istats
@@ -641,7 +632,7 @@ cpu_revamped_measure() {
   cpu_revamped_measure_rows=$(printf '%s\n' "${CPU_REVAMPED_RAW}" | cpu_revamped_figures "${CPU_REVAMPED_NUMBER}" "${cpu_revamped_measure_cores}" "${cpu_revamped_measure_same}") || cpu_revamped_measure_rows=""
   while IFS='	' read -r cpu_revamped_measure_name cpu_revamped_measure_value; do
     [ -n "${cpu_revamped_measure_name}" ] || continue
-    IFS= read -r "CPU_REVAMPED_F_${cpu_revamped_measure_name}" <<EOF
+    IFS= read -r "CPU_REVAMPED_F_${cpu_revamped_measure_name}" <<EOF || return
 ${cpu_revamped_measure_value}
 EOF
   done <<EOF
@@ -677,7 +668,7 @@ cpu_revamped_kept() {
 cpu_revamped_gather() {
   if cpu_revamped_due "${CPU_REVAMPED_S_temp_ts}" temp temp_icon temp_fg_color temp_bg_color alert; then
     CPU_REVAMPED_DUE="${CPU_REVAMPED_DUE} temp"
-    cpu_revamped_temp_read
+    cpu_revamped_temp_read || return
   fi
   if cpu_revamped_due "${CPU_REVAMPED_S_freq_ts}" freq; then
     CPU_REVAMPED_DUE="${CPU_REVAMPED_DUE} freq"
@@ -706,40 +697,40 @@ cpu_revamped_gather() {
 }
 
 cpu_revamped_keep() {
-  cpu_revamped_store percent "${CPU_REVAMPED_F_percent}"
-  cpu_revamped_store history "${CPU_REVAMPED_F_history}"
-  cpu_revamped_store percent_ts "${CPU_REVAMPED_NOW}"
+  cpu_revamped_store percent "${CPU_REVAMPED_F_percent}" || return
+  cpu_revamped_store history "${CPU_REVAMPED_F_history}" || return
+  cpu_revamped_store percent_ts "${CPU_REVAMPED_NOW}" || return
   if cpu_revamped_kept temp; then
-    cpu_revamped_store temp "${CPU_REVAMPED_F_temp}"
-    cpu_revamped_store temp_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store temp "${CPU_REVAMPED_F_temp}" || return
+    cpu_revamped_store temp_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept freq; then
-    cpu_revamped_store freq "${CPU_REVAMPED_F_freq}"
-    cpu_revamped_store freq_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store freq "${CPU_REVAMPED_F_freq}" || return
+    cpu_revamped_store freq_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept load; then
-    cpu_revamped_store load "${CPU_REVAMPED_F_load}"
-    cpu_revamped_store load5 "${CPU_REVAMPED_F_load5}"
-    cpu_revamped_store load15 "${CPU_REVAMPED_F_load15}"
-    cpu_revamped_store count "${CPU_REVAMPED_F_count}"
-    cpu_revamped_store load_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store load "${CPU_REVAMPED_F_load}" || return
+    cpu_revamped_store load5 "${CPU_REVAMPED_F_load5}" || return
+    cpu_revamped_store load15 "${CPU_REVAMPED_F_load15}" || return
+    cpu_revamped_store count "${CPU_REVAMPED_F_count}" || return
+    cpu_revamped_store load_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept top_process; then
-    cpu_revamped_store top_process "${CPU_REVAMPED_F_top_process}"
-    cpu_revamped_store top_process_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store top_process "${CPU_REVAMPED_F_top_process}" || return
+    cpu_revamped_store top_process_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept governor; then
-    cpu_revamped_store governor "${CPU_REVAMPED_F_governor}"
-    cpu_revamped_store governor_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store governor "${CPU_REVAMPED_F_governor}" || return
+    cpu_revamped_store governor_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept cores; then
-    cpu_revamped_store cores "${CPU_REVAMPED_F_cores}"
-    cpu_revamped_store cores_stat "${CPU_REVAMPED_F_cores_stat}"
-    cpu_revamped_store cores_ts "${CPU_REVAMPED_NOW}"
+    cpu_revamped_store cores "${CPU_REVAMPED_F_cores}" || return
+    cpu_revamped_store cores_stat "${CPU_REVAMPED_F_cores_stat}" || return
+    cpu_revamped_store cores_ts "${CPU_REVAMPED_NOW}" || return
   fi
   if cpu_revamped_kept throttle; then
-    cpu_revamped_store throttle "${CPU_REVAMPED_F_throttle}"
-    cpu_revamped_store throttle_count "${CPU_REVAMPED_F_throttle_count}"
+    cpu_revamped_store throttle "${CPU_REVAMPED_F_throttle}" || return
+    cpu_revamped_store throttle_count "${CPU_REVAMPED_F_throttle_count}" || return
     cpu_revamped_store throttle_ts "${CPU_REVAMPED_NOW}"
   fi
 }
@@ -750,7 +741,7 @@ cpu_revamped_alert() {
   case "${CPU_REVAMPED_F_throttle}:${CPU_REVAMPED_S_notified}" in
   1:1) return 0 ;;
   1:*)
-    cpu_revamped_store notified 1
+    cpu_revamped_store notified 1 || return
     revamped_notify_send "CPU throttled" "The CPU is running below its full speed."
     ;;
   0:1) cpu_revamped_store notified 0 ;;
@@ -762,17 +753,17 @@ cpu_revamped_sample() {
   cpu_revamped_number "${CPU_REVAMPED_S_detail_interval}" "${CPU_REVAMPED_DEFAULT_DETAIL}"
   CPU_REVAMPED_DETAIL="${CPU_REVAMPED_NUMBER}"
   CPU_REVAMPED_RAW="" CPU_REVAMPED_DUE="" CPU_REVAMPED_F_temp=""
-  cpu_revamped_raw_percent
-  cpu_revamped_gather
-  cpu_revamped_measure
-  cpu_revamped_keep
+  cpu_revamped_raw_percent || return
+  cpu_revamped_gather || return
+  cpu_revamped_measure || return
+  cpu_revamped_keep || return
   cpu_revamped_alert
 }
 
 cpu_revamped_refresh() {
   CPU_REVAMPED_PLAN=""
   cpu_revamped_now
-  cpu_revamped_sample
+  cpu_revamped_sample || return
   CPU_REVAMPED_STORED=1
   cpu_revamped_send || CPU_REVAMPED_STORED=0
 }
@@ -860,8 +851,7 @@ cpu_revamped_value_temp_style() {
 cpu_revamped_value_shaped() {
   CPU_REVAMPED_OUT=""
   [ -n "$2" ] || return 0
-  # shellcheck disable=SC2059
-  CPU_REVAMPED_OUT=$(printf "$1" "$2")
+  CPU_REVAMPED_OUT=$(revamped_publish_format "$1" "$2")
 }
 
 cpu_revamped_value_temp() {
@@ -872,8 +862,7 @@ cpu_revamped_value_temp() {
     cpu_revamped_value_temp_shown=$(((18 * CPU_REVAMPED_S_temp + 5) / 10 + 32))
   fi
   cpu_revamped_value_temp_format="${CPU_REVAMPED_S_temp_format:-%s°${CPU_REVAMPED_S_temp_unit}}"
-  # shellcheck disable=SC2059
-  CPU_REVAMPED_OUT=$(printf "${cpu_revamped_value_temp_format}" "${cpu_revamped_value_temp_shown}")
+  CPU_REVAMPED_OUT=$(revamped_publish_format "${cpu_revamped_value_temp_format}" "${cpu_revamped_value_temp_shown}")
 }
 
 cpu_revamped_value_freq() {
@@ -888,7 +877,7 @@ cpu_revamped_value_load_color() {
   cpu_revamped_value_load_color_count="${CPU_REVAMPED_S_count}"
   revamped_cache_is_number "${cpu_revamped_value_load_color_count}" || cpu_revamped_value_load_color_count=1
   [ "${cpu_revamped_value_load_color_count}" -gt 0 ] || cpu_revamped_value_load_color_count=1
-  CPU_REVAMPED_TIER=$(LC_ALL=C awk -v figure="${CPU_REVAMPED_S_load}" -v cores="${cpu_revamped_value_load_color_count}" -v medium="${CPU_REVAMPED_S_load_medium_ratio}" -v high="${CPU_REVAMPED_S_load_high_ratio}" 'BEGIN { ratio = figure / cores; if (ratio >= high) { print "high" } else if (ratio >= medium) { print "medium" } else { print "low" } }')
+  CPU_REVAMPED_TIER=$(LC_ALL=C awk -v figure="${CPU_REVAMPED_S_load}" -v cores="${cpu_revamped_value_load_color_count}" -v medium="${CPU_REVAMPED_S_load_medium_ratio}" -v high="${CPU_REVAMPED_S_load_high_ratio}" 'BEGIN { ratio = figure / cores; if (ratio >= high) { print "high" } else if (ratio >= medium) { print "medium" } else { print "low" } }') || return
   cpu_revamped_style fg_color
 }
 
@@ -1031,7 +1020,7 @@ cpu_revamped_label() {
 }
 
 cpu_revamped_output() {
-  cpu_revamped_value "$1"
+  cpu_revamped_value "$1" || return
   [ -n "${CPU_REVAMPED_OUT}" ] || return 0
   case " ${CPU_REVAMPED_LABELLED} " in
   *" $1 "*) cpu_revamped_own "$1" ;;
@@ -1043,12 +1032,12 @@ cpu_revamped_output() {
 }
 
 cpu_revamped_show() {
-  cpu_revamped_output "$1"
+  cpu_revamped_output "$1" || return
   [ -z "${CPU_REVAMPED_OUT}" ] || printf '%s\n' "${CPU_REVAMPED_OUT}"
 }
 
 cpu_revamped_status() {
-  cpu_revamped_load
+  cpu_revamped_load || return
   cpu_revamped_now
   cpu_revamped_limit
   CPU_REVAMPED_WANT="${CPU_REVAMPED_S_published} $1"
@@ -1103,8 +1092,8 @@ cpu_revamped_popup_check() {
 }
 
 cpu_revamped_popup() {
-  cpu_revamped_load
-  cpu_revamped_version
+  cpu_revamped_load || return
+  cpu_revamped_version || return
   cpu_revamped_popup_check
   if [ "${CPU_REVAMPED_POPUP_OK}" != 1 ]; then
     tmux display-message "cpu-revamped: tmux 3.2+ is required for the CPU detail popup" 2>/dev/null || :
@@ -1170,35 +1159,35 @@ cpu_revamped_plan_status() {
     cpu_revamped_plan_status_now=$(tmux show-option -gqv "${cpu_revamped_plan_status_option}" 2>/dev/null) || cpu_revamped_plan_status_now=""
     cpu_revamped_plan_status_all="${cpu_revamped_plan_status_all} ${cpu_revamped_plan_status_now}"
     case "${cpu_revamped_plan_status_now}" in
-    *"#{cpu_"*"}"*) cpu_revamped_plan_status_new=$(cpu_revamped_replaced "${cpu_revamped_plan_status_now}") ;;
+    *"#{cpu_"*"}"*) cpu_revamped_plan_status_new=$(cpu_revamped_replaced "${cpu_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${cpu_revamped_plan_status_new}" != "${cpu_revamped_plan_status_now}" ] || continue
     cpu_revamped_emit set-option -gq "${cpu_revamped_plan_status_option}" "${cpu_revamped_plan_status_new}"
   done
-  cpu_revamped_plan_status_used=$(cpu_revamped_used "${cpu_revamped_plan_status_all}")
+  cpu_revamped_plan_status_used=$(cpu_revamped_used "${cpu_revamped_plan_status_all}") || return
   [ "${cpu_revamped_plan_status_used}" = "${CPU_REVAMPED_S_published}" ] || cpu_revamped_emit set-option -gq @cpu_revamped_published "${cpu_revamped_plan_status_used}"
   CPU_REVAMPED_S_published="${cpu_revamped_plan_status_used}"
 }
 
 cpu_revamped_plan() {
-  cpu_revamped_load
-  cpu_revamped_version
+  cpu_revamped_load || return
+  cpu_revamped_version || return
   CPU_REVAMPED_NOTES=0
   ! cpu_revamped_version_ge "${CPU_REVAMPED_TMUX}" "${CPU_REVAMPED_NOTES_SINCE}" || CPU_REVAMPED_NOTES=1
-  cpu_revamped_tools
-  CPU_REVAMPED_KEYS=$(cpu_revamped_held)
+  cpu_revamped_tools || return
+  CPU_REVAMPED_KEYS=$(cpu_revamped_held) || return
   CPU_REVAMPED_PLAN="" CPU_REVAMPED_SKIPPED=""
   cpu_revamped_plan_keys
   cpu_revamped_plan_status
 }
 
 cpu_revamped_apply() {
-  cpu_revamped_plan
+  cpu_revamped_plan || return
   cpu_revamped_apply_status=0
   cpu_revamped_deliver || cpu_revamped_apply_status=1
   if [ "${CPU_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/cpu-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/cpu-revamped" || return
   else
     tmux set-option -gqu @cpu_revamped_ticker_pid 2>/dev/null || :
   fi

@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 cpu_revamped_self="$0"
 case "${cpu_revamped_self}" in
 */*) ;;
-*) cpu_revamped_self="$(command -v -- "${cpu_revamped_self}")" ;;
+*) cpu_revamped_self="$(command -v -- "${cpu_revamped_self}")" || exit ;;
 esac
 cpu_revamped_lib="$(cd "${cpu_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${cpu_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/cpu.sh
-. "${REVAMPED_LIB}/cpu.sh"
+. "${REVAMPED_LIB}/cpu.sh" || exit
 
 cpu_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=cpu-revamped REVAMPED_UI_VERSION="${CPU_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="load, temperature and clock in the status bar"
   if [ -n "${CPU_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${CPU_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=CPU_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 cpu_revamped_usage() {
-  cpu_revamped_interface
+  cpu_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 cpu_revamped_bad() {
-  cpu_revamped_interface
+  cpu_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -328,13 +328,12 @@ cpu_revamped_doctor_keys() {
 }
 
 cpu_revamped_doctor_settings() {
-  cpu_revamped_doctor_settings_rows=$(cpu_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  cpu_revamped_doctor_settings_rows=$(cpu_revamped_setting_rows) || return
   revamped_doctor_settings "${CPU_REVAMPED_KINDS}" "${cpu_revamped_doctor_settings_rows}"
 }
 
 cpu_revamped_doctor() {
-  cpu_revamped_plan
+  cpu_revamped_plan || return
   revamped_doctor_tmux
   cpu_revamped_doctor_popup
   if revamped_is_macos; then
@@ -345,26 +344,26 @@ cpu_revamped_doctor() {
   cpu_revamped_doctor_source ps "names the busiest process" "without it the busiest process stays empty"
   cpu_revamped_doctor_monitor
   revamped_doctor_notifier
-  cpu_revamped_doctor_settings
+  cpu_revamped_doctor_settings || return
   cpu_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr date cat
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date cat || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 cpu_revamped_list() {
-  cpu_revamped_plan
+  cpu_revamped_plan || return
   if [ -n "${cpu_revamped_json}" ]; then
-    cpu_revamped_json
+    cpu_revamped_json || return
     return 0
   fi
   cpu_revamped_lines
 }
 
 cpu_revamped_apply_command() {
-  cpu_revamped_apply
-  cpu_revamped_apply_command_sent=$(cpu_revamped_bindings)
+  cpu_revamped_apply || return 1
+  cpu_revamped_apply_command_sent=$(cpu_revamped_bindings) || return
   case "${cpu_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${cpu_revamped_apply_command_sent}" ;;
@@ -372,10 +371,10 @@ cpu_revamped_apply_command() {
 }
 
 cpu_revamped_read_all() {
-  cpu_revamped_load
+  cpu_revamped_load || return
   CPU_REVAMPED_WANT="${CPU_REVAMPED_S_published}"
   [ "$1" != all ] || CPU_REVAMPED_WANT="${CPU_REVAMPED_METRICS}"
-  cpu_revamped_refresh
+  cpu_revamped_refresh || return
   [ "${CPU_REVAMPED_STORED}" = 1 ] || cpu_revamped_bad "no tmux server is running, so the sample has nowhere to go"
 }
 
@@ -384,7 +383,7 @@ cpu_revamped_closing() {
 }
 
 cpu_revamped_refresh_command() {
-  cpu_revamped_read_all published
+  cpu_revamped_read_all published || return
   cpu_revamped_closing Refreshed
 }
 
@@ -396,9 +395,9 @@ cpu_revamped_card_row() {
 cpu_revamped_card_rows() {
   CPU_REVAMPED_CARD=""
   cpu_revamped_card_row Load "${CPU_REVAMPED_S_percent:+${CPU_REVAMPED_S_percent}%}"
-  cpu_revamped_value temp
+  cpu_revamped_value temp || return
   cpu_revamped_card_row Temperature "${CPU_REVAMPED_OUT}"
-  cpu_revamped_value freq
+  cpu_revamped_value freq || return
   cpu_revamped_card_row Clock "${CPU_REVAMPED_OUT}"
   cpu_revamped_card_row "Load average" "${CPU_REVAMPED_S_load:+${CPU_REVAMPED_S_load} ${CPU_REVAMPED_S_load5} ${CPU_REVAMPED_S_load15}}"
   cpu_revamped_card_row Cores "${CPU_REVAMPED_S_count}"
@@ -409,15 +408,15 @@ cpu_revamped_card_rows() {
 }
 
 cpu_revamped_card() {
-  cpu_revamped_read_all all
-  cpu_revamped_card_rows
+  cpu_revamped_read_all all || return
+  cpu_revamped_card_rows || return
   cpu_revamped_card_closing=$(cpu_revamped_closing Read)
   if revamped_ui_out; then
-    printf 'Figure\tValue\n%s' "${CPU_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${cpu_revamped_card_closing}"
+    printf 'Figure\tValue\n%s' "${CPU_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${cpu_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${CPU_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }'
+  printf '%s' "${CPU_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }' || return
   printf '%s\n' "${cpu_revamped_card_closing}"
 }
 
@@ -429,21 +428,19 @@ cpu_revamped_status_command() {
 }
 
 cpu_revamped_status_refused() {
-  [ -n "$1" ] || cpu_revamped_usage "no placeholder given"
+  [ -n "$1" ] || cpu_revamped_usage "no placeholder given" || return
   cpu_revamped_bad "status must be percentage, icon, fg_color, bg_color, temp, temp_icon, temp_fg_color, temp_bg_color, freq, load, load5, load15, count, graph, top_process, governor, load_color, alert, cores, sep_left, sep_right or throttle, got: $1"
 }
 
 cpu_revamped_daemon_command() {
-  set +e
   cpu_revamped_daemon
   cpu_revamped_daemon_command_ended=$?
-  set -e
   [ "${cpu_revamped_daemon_command_ended}" -ne 0 ] || exec "${cpu_revamped_self}" daemon
 }
 
 cpu_revamped_start_menu() {
-  revamped_cli_require_terminal
-  cpu_revamped_start_menu_choice=$(revamped_cli_menu "Show the CPU now" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  cpu_revamped_start_menu_choice=$(revamped_cli_menu "Show the CPU now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${cpu_revamped_start_menu_choice}" in
   "Show the CPU now") cpu_revamped_card ;;
   "List the bindings") cpu_revamped_list ;;
@@ -468,51 +465,51 @@ cpu_revamped_dispatch() {
 
 cpu_revamped_known() {
   [ "$1" != --theme ] || return 0
-  cpu_revamped_known_name=$(cpu_revamped_setting_name "$1")
+  cpu_revamped_known_name=$(cpu_revamped_setting_name "$1") || return
   [ -n "${cpu_revamped_known_name}" ] || cpu_revamped_usage "unknown option '$1'"
 }
 
 cpu_revamped_set() {
-  cpu_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  cpu_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "CPU_REVAMPED_${cpu_revamped_set_upper}=$2"
 }
 
 cpu_revamped_option() {
-  cpu_revamped_option_name=$(cpu_revamped_setting_name "$1")
-  [ -n "${cpu_revamped_option_name}" ] || cpu_revamped_usage "unknown option '$1'"
+  cpu_revamped_option_name=$(cpu_revamped_setting_name "$1") || return
+  [ -n "${cpu_revamped_option_name}" ] || cpu_revamped_usage "unknown option '$1'" || return
   cpu_revamped_set "${cpu_revamped_option_name}" "$2"
 }
 
 cpu_revamped_check_numbers() {
-  cpu_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^CPU_REVAMPED_(INTERVAL|DETAIL_INTERVAL|GRAPH_WIDTH|[A-Z_]+_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "CPU_REVAMPED_FIXED_WIDTH" && $1 != "CPU_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  cpu_revamped_check_numbers_bad=$(env | awk -F '=' -v names="${CPU_REVAMPED_NAMES}" 'BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) { known["CPU_REVAMPED_" toupper(list[i])] = 1 } } ($1 in known) && $1 ~ /^CPU_REVAMPED_(INTERVAL|DETAIL_INTERVAL|GRAPH_WIDTH|[A-Z_]+_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "CPU_REVAMPED_FIXED_WIDTH" && $1 != "CPU_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${cpu_revamped_check_numbers_bad}" ] || cpu_revamped_bad "--${cpu_revamped_check_numbers_bad%%=*} must be a whole number, got: ${cpu_revamped_check_numbers_bad#*=}"
 }
 
 cpu_revamped_check_ratios() {
-  cpu_revamped_check_ratios_bad=$(env | awk -F '=' '$1 ~ /^CPU_REVAMPED_LOAD_(MEDIUM|HIGH)_RATIO$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+(\.[0-9]+)?$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  cpu_revamped_check_ratios_bad=$(env | awk -F '=' '$1 ~ /^CPU_REVAMPED_LOAD_(MEDIUM|HIGH)_RATIO$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+(\.[0-9]+)?$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${cpu_revamped_check_ratios_bad}" ] || cpu_revamped_bad "--${cpu_revamped_check_ratios_bad%%=*} must be a number, got: ${cpu_revamped_check_ratios_bad#*=}"
 }
 
 cpu_revamped_check_choices() {
   case "${CPU_REVAMPED_ICONS-ascii}" in
   ascii | nerd) : ;;
-  *) cpu_revamped_bad "--icons must be ascii or nerd, got: ${CPU_REVAMPED_ICONS}" ;;
+  *) cpu_revamped_bad "--icons must be ascii or nerd, got: ${CPU_REVAMPED_ICONS}" || return ;;
   esac
   case "${CPU_REVAMPED_FIXED_WIDTH-off}" in
   on | off) : ;;
-  *) cpu_revamped_bad "--fixed-width must be on or off, got: ${CPU_REVAMPED_FIXED_WIDTH}" ;;
+  *) cpu_revamped_bad "--fixed-width must be on or off, got: ${CPU_REVAMPED_FIXED_WIDTH}" || return ;;
   esac
   case "${CPU_REVAMPED_TEMP_UNIT-C}" in
   C | F) : ;;
-  *) cpu_revamped_bad "--temp-unit must be C or F, got: ${CPU_REVAMPED_TEMP_UNIT}" ;;
+  *) cpu_revamped_bad "--temp-unit must be C or F, got: ${CPU_REVAMPED_TEMP_UNIT}" || return ;;
   esac
   case "${CPU_REVAMPED_THROTTLE_WHEN_DETACHED-0}" in
   0 | 1) : ;;
-  *) cpu_revamped_bad "--throttle-when-detached must be 0 or 1, got: ${CPU_REVAMPED_THROTTLE_WHEN_DETACHED}" ;;
+  *) cpu_revamped_bad "--throttle-when-detached must be 0 or 1, got: ${CPU_REVAMPED_THROTTLE_WHEN_DETACHED}" || return ;;
   esac
   case "${CPU_REVAMPED_NOTIFY-0}" in
   0 | 1) : ;;
-  *) cpu_revamped_bad "--notify must be 0 or 1, got: ${CPU_REVAMPED_NOTIFY}" ;;
+  *) cpu_revamped_bad "--notify must be 0 or 1, got: ${CPU_REVAMPED_NOTIFY}" || return ;;
   esac
   case "${CPU_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
@@ -521,8 +518,8 @@ cpu_revamped_check_choices() {
 }
 
 cpu_revamped_check() {
-  cpu_revamped_check_numbers
-  cpu_revamped_check_ratios
+  cpu_revamped_check_numbers || return
+  cpu_revamped_check_ratios || return
   cpu_revamped_check_choices
 }
 
@@ -538,38 +535,38 @@ cpu_revamped_main() {
     0:--json) cpu_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${cpu_revamped_arg}" ;;
     0:--theme=*) cpu_revamped_theme="${cpu_revamped_arg#--theme=}" ;;
-    0:--*=*) cpu_revamped_option "${cpu_revamped_arg%%=*}" "${cpu_revamped_arg#*=}" ;;
+    0:--*=*) cpu_revamped_option "${cpu_revamped_arg%%=*}" "${cpu_revamped_arg#*=}" || return ;;
     0:--*)
-      cpu_revamped_known "${cpu_revamped_arg}"
-      [ "${cpu_revamped_left}" -gt 0 ] || cpu_revamped_usage "option '${cpu_revamped_arg}' needs a value"
+      cpu_revamped_known "${cpu_revamped_arg}" || return
+      [ "${cpu_revamped_left}" -gt 0 ] || cpu_revamped_usage "option '${cpu_revamped_arg}' needs a value" || return
       if [ "${cpu_revamped_arg}" = --theme ]; then
         cpu_revamped_theme="$1"
       else
-        cpu_revamped_option "${cpu_revamped_arg}" "$1"
+        cpu_revamped_option "${cpu_revamped_arg}" "$1" || return
       fi
       shift
       cpu_revamped_left=$((cpu_revamped_left - 1))
       ;;
-    0:-?*) cpu_revamped_usage "unknown option '${cpu_revamped_arg}'" ;;
+    0:-?*) cpu_revamped_usage "unknown option '${cpu_revamped_arg}'" || return ;;
     *) set -- "$@" "${cpu_revamped_arg}" ;;
     esac
   done
-  cpu_revamped_check
+  cpu_revamped_check || return
   cpu_revamped_run "${cpu_revamped_theme}" "$@"
 }
 
 cpu_revamped_run() {
   cpu_revamped_run_theme="$1"
   shift
-  [ -z "${cpu_revamped_json}" ] || [ "${1:-}" = list ] || cpu_revamped_usage "option '--json' works only with list"
+  [ -z "${cpu_revamped_json}" ] || [ "${1:-}" = list ] || cpu_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) cpu_revamped_apply ;;
   status) cpu_revamped_status_command "${2:-}" ;;
   popup) cpu_revamped_popup ;;
   daemon) cpu_revamped_daemon_command ;;
   *)
-    cpu_revamped_interface
-    revamped_cli_start "${cpu_revamped_run_theme}"
+    cpu_revamped_interface || return
+    revamped_cli_start "${cpu_revamped_run_theme}" || return
     cpu_revamped_dispatch "$@"
     ;;
   esac

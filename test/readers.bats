@@ -1,15 +1,14 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/cpu_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/cpu_helpers.bash"
 
 sample() {
-  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}"'"; CPU_REVAMPED_WANT="'"${1:-}"'"; cpu_revamped_load; cpu_revamped_refresh; printf "stored=%s\n" "${CPU_REVAMPED_STORED}"'
+  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}"'"; CPU_REVAMPED_WANT="'"${1:-}""\"; cpu_revamped_load; cpu_revamped_refresh; printf \"stored=%s\\n\" \"\${CPU_REVAMPED_STORED}\""
 }
 
 temperature() {
-  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}"'"; cpu_revamped_temp_read; printf "[%s]" "${CPU_REVAMPED_F_temp}"'
+  lib_run cpu 'CPU_REVAMPED_SYS="'"${SYS}""\"; cpu_revamped_temp_read; printf \"[%s]\" \"\${CPU_REVAMPED_F_temp}\""
 }
 
 everything="temp freq load top_process governor"
@@ -157,16 +156,16 @@ everything="temp freq load top_process governor"
 
 @test "readers - on a system that is neither macOS nor Linux the load is 0" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=FreeBSD
+  local uname_s=FreeBSD
 
   # Act
-  sample "${everything}"
+  REVAMPED_TEST_UNAME_S="${uname_s}" sample "${everything}"
 
   # Assert
-  holds percent 0
-  holds freq ""
-  holds load ""
-  holds governor ""
+  REVAMPED_TEST_UNAME_S="${uname_s}" holds percent 0
+  REVAMPED_TEST_UNAME_S="${uname_s}" holds freq ""
+  REVAMPED_TEST_UNAME_S="${uname_s}" holds load ""
+  REVAMPED_TEST_UNAME_S="${uname_s}" holds governor ""
 }
 
 @test "readers - on Linux the clock is the first cpu MHz of /proc/cpuinfo, cut to whole megahertz" {
@@ -652,11 +651,11 @@ fan: 2000 rpm"
 
 @test "readers - a system that is neither macOS nor Linux has no temperature" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=FreeBSD
-  thermal_zone 0 x86_pkg_temp 45000
+  local uname_s=FreeBSD
+  REVAMPED_TEST_UNAME_S="${uname_s}" thermal_zone 0 x86_pkg_temp 45000
 
   # Act
-  temperature
+  REVAMPED_TEST_UNAME_S="${uname_s}" temperature
 
   # Assert
   [[ "${output}" == "[]" ]]
@@ -686,7 +685,8 @@ fan: 2000 rpm"
   processes "  0.9 slow
   0.5 idle
   1.5 busy"
-  export LC_ALL=pt_BR.UTF-8 LC_NUMERIC=pt_BR.UTF-8
+  export LC_ALL=pt_BR.UTF-8
+  export LC_NUMERIC=pt_BR.UTF-8
 
   # Act
   sample "temp top_process"

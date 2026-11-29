@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -66,19 +65,19 @@ cpu() {
 "-n hw.cpufrequency") printf "3400000000\n" ;;
 *) exit 1 ;;
 esac'
-  stand_in cat 'case "${1:-}" in
+  stand_in cat "case \"\${1:-}\" in
 /proc/stat)
   count=0
-  [ ! -f "'"${BATS_TEST_TMPDIR}"'/stat.count" ] || read -r count <"'"${BATS_TEST_TMPDIR}"'/stat.count"
-  count=$((count + 1))
-  printf "%s\n" "${count}" >"'"${BATS_TEST_TMPDIR}"'/stat.count"
-  printf "cpu  %s 0 0 %s 0 0 0 0\n" "$((count * 30))" "$((count * 70))"
+  [ ! -f \"${BATS_TEST_TMPDIR:?}"'/stat.count" ] || read -r count <"'"${BATS_TEST_TMPDIR}/stat.count\"
+  count=\$((count + 1))
+  printf \"%s\\n\" \"\${count}\" >\"${BATS_TEST_TMPDIR}/stat.count\"
+  printf \"cpu  %s 0 0 %s 0 0 0 0\\n\" \"\$((count * 30))\" \"\$((count * 70))\"
   ;;
-/proc/cpuinfo) printf "processor\t: 0\ncpu MHz\t\t: 3400.000\n\nprocessor\t: 1\n\nprocessor\t: 2\n\nprocessor\t: 3\n" ;;
-/proc/loadavg) printf "0.50 1.25 2.00 1/200 12345\n" ;;
-*/cpufreq/scaling_cur_freq) printf "3400000\n" ;;
-*/cpufreq/scaling_governor) printf "powersave\n" ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+/proc/cpuinfo) printf \"processor\\t: 0\\ncpu MHz\\t\\t: 3400.000\\n\\nprocessor\\t: 1\\n\\nprocessor\\t: 2\\n\\nprocessor\\t: 3\\n\" ;;
+/proc/loadavg) printf \"0.50 1.25 2.00 1/200 12345\\n\" ;;
+*/cpufreq/scaling_cur_freq) printf \"3400000\\n\" ;;
+*/cpufreq/scaling_governor) printf \"powersave\\n\" ;;
+*) exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
 esac'
   stand_in ps 'printf "  1.0 /sbin/launchd\n 42.0 My #S app\n  2.0 tmux\n"'
   stand_in top 'while :; do

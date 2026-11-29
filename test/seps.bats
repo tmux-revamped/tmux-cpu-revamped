@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/cpu_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/cpu_helpers.bash"
@@ -9,7 +8,7 @@ shown() {
 }
 
 each() {
-  lib_run cpu 'cpu_revamped_load; for metric in '"$1"'; do cpu_revamped_show "${metric}"; done'
+  lib_run cpu 'cpu_revamped_load; for metric in '"$1""; do cpu_revamped_show \"\${metric}\"; done"
 }
 
 stored_figures() {
@@ -37,7 +36,7 @@ stored_figures() {
   option low_bg_color '#[bg=green]'
   option medium_bg_color '#[bg=yellow]'
   option high_bg_color '#[bg=red]'
-  local script='cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show sep_right; done'
+  local script="cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show sep_right; done"
 
   # Act
   lib_run cpu "${script}"
@@ -109,7 +108,7 @@ stored_figures() {
   option low_icon off
   option medium_icon off
   option high_icon off
-  local script='cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent="${percent}"; cpu_revamped_show icon; done'
+  local script="cpu_revamped_load; for percent in 10 50 90; do CPU_REVAMPED_S_percent=\"\${percent}\"; cpu_revamped_show icon; done"
 
   # Act
   lib_run cpu "${script}"
@@ -124,7 +123,7 @@ stored_figures() {
   option temp_medium_icon off
   option temp_high_icon off
   option temp_low_fg_color off
-  local script='cpu_revamped_load; for temp in 40 70 90; do CPU_REVAMPED_S_temp="${temp}"; cpu_revamped_show temp_icon; done; CPU_REVAMPED_S_temp=40; cpu_revamped_show temp_fg_color'
+  local script="cpu_revamped_load; for temp in 40 70 90; do CPU_REVAMPED_S_temp=\"\${temp}\"; cpu_revamped_show temp_icon; done; CPU_REVAMPED_S_temp=40; cpu_revamped_show temp_fg_color"
 
   # Act
   lib_run cpu "${script}"
