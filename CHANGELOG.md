@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.0...v3.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([a739aa9](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/a739aa9fc0253a9cc8c999dd35690521c0b93485))
+
 # [3.1.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.0.0...v3.1.0) (2026-11-20)
 
 
