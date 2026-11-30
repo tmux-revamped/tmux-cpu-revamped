@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.2](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.1...v3.1.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep a multi-line status line whole ([40c2178](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/40c21786099f53866156a0677a672b43acf2fa9d))
+
 ## [3.1.1](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.0...v3.1.1) (2026-11-29)
 
 
