@@ -82,7 +82,8 @@ cpu_revamped_emit() {
     *\;) cpu_revamped_emit_arg="${cpu_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    CPU_REVAMPED_PLAN="${CPU_REVAMPED_PLAN}${cpu_revamped_emit_arg:-${CPU_REVAMPED_EMPTY}}
+    revamped_tmux_word "${cpu_revamped_emit_arg}"
+    CPU_REVAMPED_PLAN="${CPU_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${CPU_REVAMPED_EMPTY}}
 "
   done
   CPU_REVAMPED_PLAN="${CPU_REVAMPED_PLAN}
@@ -104,7 +105,8 @@ cpu_revamped_send() {
     [ -z "${cpu_revamped_send_sep}" ] || set -- "$@" "${cpu_revamped_send_sep}"
     cpu_revamped_send_sep=""
     [ "${cpu_revamped_send_line}" != "${CPU_REVAMPED_EMPTY}" ] || cpu_revamped_send_line=""
-    set -- "$@" "${cpu_revamped_send_line}"
+    revamped_tmux_unword "${cpu_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${CPU_REVAMPED_PLAN}
 PLAN
@@ -118,7 +120,8 @@ cpu_revamped_send_each() {
   while IFS= read -r cpu_revamped_send_each_line; do
     if [ -n "${cpu_revamped_send_each_line}" ]; then
       [ "${cpu_revamped_send_each_line}" != "${CPU_REVAMPED_EMPTY}" ] || cpu_revamped_send_each_line=""
-      set -- "$@" "${cpu_revamped_send_each_line}"
+      revamped_tmux_unword "${cpu_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -136,22 +139,22 @@ cpu_revamped_deliver() {
 }
 
 cpu_revamped_lines() {
-  printf '%s' "${CPU_REVAMPED_PLAN}" | awk -v empty="${CPU_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${CPU_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${CPU_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 cpu_revamped_json() {
-  printf '%s' "${CPU_REVAMPED_PLAN}" | awk -v empty="${CPU_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${CPU_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${CPU_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
