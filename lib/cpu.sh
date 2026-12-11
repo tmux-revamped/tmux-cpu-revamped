@@ -191,7 +191,8 @@ cpu_revamped_job_quote() {
 }
 
 cpu_revamped_carried() {
-  cpu_revamped_carried_set=$(env | sed -n 's/^CPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  cpu_revamped_carried_env=$(env) || cpu_revamped_carried_env=""
+  cpu_revamped_carried_set=$(printf '%s\n' "${cpu_revamped_carried_env}" | sed -n 's/^CPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${cpu_revamped_carried_set}" ] || return 0
   printf '%s\n' "${cpu_revamped_carried_set}" | CPU_REVAMPED_WANTED="${CPU_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["CPU_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -227,7 +228,8 @@ EOF
 }
 
 cpu_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  cpu_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || cpu_revamped_held_keys=""
+  printf '%s' "${cpu_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
