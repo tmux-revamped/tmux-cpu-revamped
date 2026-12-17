@@ -181,6 +181,15 @@ set -g @cpu_revamped_render 'options'
 set -g @cpu_revamped_fixed_width 'on'
 ```
 
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@cpu_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@cpu_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @cpu_revamped_compact 'percentage temp_fg_color'
+```
+
 ### 档位颜色
 
 档位样式默认为空，所以在你设置之前，`#{cpu_fg_color}`、`#{cpu_bg_color}`、`#{cpu_temp_fg_color}`、`#{cpu_temp_bg_color}` 和 `#{cpu_load_color}` 什么也不输出。下面的配色把 low 映射为绿色，medium 为黄色，high 为红色：
@@ -222,6 +231,9 @@ set -g @cpu_revamped_fixed_width 'on'
 | `@cpu_revamped_detail_interval` | `60` | 温度、频率、平均负载、核心数、最忙的进程和调速器保持新鲜的秒数 |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` 表示没有客户端连接时停止采样；状态栏保留最后一次采样 |
 | `@cpu_revamped_render` | `jobs` | `options` 读取已发布的选项，而不是运行 `#()` 调用；其他任何值都表示 `jobs` |
+| `@cpu_revamped_medium` | `percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@cpu_revamped_compact` | `percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@cpu_revamped_graph_width` | `20` | `#{cpu_graph}` 保留的采样数 |
 
 ### 档位和警报

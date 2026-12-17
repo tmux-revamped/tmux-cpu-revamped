@@ -81,6 +81,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{cpu_fg_color}#{cpu_icon} #{cpu_percentage}#[default] #{cpu_temp} #{cpu_alert}'
   var status-left '#{cpu_graph} #S'
 
@@ -99,6 +100,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{cpu_bg_color}#{cpu_temp_icon}#{cpu_temp_fg_color}#{cpu_temp_bg_color}#{cpu_freq}#{cpu_load}#{cpu_load5}#{cpu_load15}#{cpu_count}#{cpu_top_process}#{cpu_governor}#{cpu_load_color}'
 
   # Act
@@ -127,6 +129,7 @@ settled() {
   # Arrange
   option popup_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{cpu_fg_color}#{cpu_percentage} | #{cpu_temp}'
 
   # Act
@@ -135,6 +138,37 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@cpu_revamped_out_fg_color}#{E:@cpu_revamped_out_percentage} | #{E:@cpu_revamped_out_temp}" ]]
   [[ "${lines[1]}" == "set-option -gq @cpu_revamped_published percentage fg_color temp" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{cpu_percentage} #{cpu_temp} #{cpu_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status percentage) #{?#{e|>=:#{client_width},200},#(${tool} status temp),#{?#{e|>=:#{client_width},120},#(${tool} status temp),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @cpu_revamped_published percentage temp graph" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact graph
+  var @revamped_breakpoints '80 100'
+  var status-right '#{cpu_percentage}#{cpu_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@cpu_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@cpu_revamped_out_percentage},}}#{E:@cpu_revamped_out_graph}" ]]
 }
 
 @test "plan - a render mode the plugin does not know means jobs" {
@@ -410,6 +444,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{cpu_throttle}#{cpu_sep_left}#{cpu_cores}#{cpu_sep_right}'
 
   # Act

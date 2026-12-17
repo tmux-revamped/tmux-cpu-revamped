@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-c and turns the placeholder into its job, which shows the load" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{cpu_percentage} #{cpu_load} #{cpu_count} end'
 
   # Act
@@ -39,6 +40,26 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/cpu-revamped' status percentage) #('${ROOT}/bin/cpu-revamped' status load) #('${ROOT}/bin/cpu-revamped' status count) end" ]]
   wait_for host_shows "30% 0.50 4 end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g status-right '[#{cpu_percentage}][#{cpu_load}][#{cpu_count}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[30%][0.50][4]' 150 '[30%][0.50][]' 90 '[30%][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -58,6 +79,7 @@ everything() {
 
 @test "entrypoint - a process name that holds a tmux format is shown as text" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{cpu_top_process} end'
 
   # Act
@@ -69,6 +91,7 @@ everything() {
 
 @test "entrypoint - the clock, the load average, the graph and the alert reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{cpu_freq} #{cpu_load5} #{cpu_load15} #{cpu_graph} end'
 
   # Act
@@ -81,6 +104,7 @@ everything() {
 
 @test "entrypoint - in the nerd set a label set to nothing on a real server means the default, so every metric keeps its glyph" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @cpu_revamped_icons nerd
   tmux set-option -g @cpu_revamped_count_label ''
   tmux set-option -g status-right '#{cpu_percentage} #{cpu_count} end'
@@ -167,6 +191,7 @@ everything() {
     *) tmux set-option -g "@cpu_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @cpu_revamped_render options
   tmux set-option -g status-right '#{cpu_percentage} end'
 
@@ -177,7 +202,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@cpu_revamped_out_percentage} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@cpu_revamped_out_percentage},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

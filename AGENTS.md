@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-cpu-revamped. What it is and 
 
 - `apply` reads every setting and the stored sample with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled, since tmux reads the status line as a format and as a time format. In `options` mode it becomes `#{E:@cpu_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@cpu_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@cpu_revamped_medium` or `@cpu_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. The defaults keep the load, its icon and every colour, style, separator and alert placeholder at every width, and the temperature, its icon and the load average at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored sample at once. Only when the sample is older than `@cpu_revamped_interval`, no sample is under way, and a client is attached or `@cpu_revamped_throttle_when_detached` is not `1`, does it start one in the background through the shared cache module.
 - A sample reads the load every time and the details only when due: the temperature, the clock, the load averages with the core count, the busiest process and the governor, each when a placeholder in `@cpu_revamped_published`, or the one `status` was asked for, uses it and its own time is older than `@cpu_revamped_detail_interval`. `card` reads them all. One `awk` turns the readings into every figure except the temperature, which the shell reads from the first source that answers, and everything is written in one tmux call.
 - The per-core load is read at every sample, and the throttling flag at the detail interval, each only when `@cpu_revamped_published`, or the placeholder `status` was asked for, uses it. `@cpu_revamped_notify` therefore works only while `#{cpu_throttle}` is in the status line, because a flag nobody shows is never read. A sample that read the flag notifies once when it goes from 0 to 1 and stores `@cpu_revamped_notified` as 1; it stores 0 when the flag ends, which arms the next notification. At `0`, which is the default, nothing is sent and nothing is stored.
@@ -65,8 +66,9 @@ Guidance for anyone, human or agent, changing tmux-cpu-revamped. What it is and 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-20:
+As of 2026-12-17:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - `#{cpu_governor}` works on Linux only, from `scaling_governor`: macOS has no governor. No screen records it, because the screens are recorded on macOS.
 - The macOS throttling flag was verified only against the output of a Mac that is not throttled, which holds the three `Note: No ...` lines; the `CPU_Speed_Limit` and the thermal level shapes are read from the format `pmset` documents and not observed.
 - `#{cpu_cores}` has no sample on a Mac that has neither `osascript` nor `macmon`, and `#{cpu_throttle}` none on a Mac without `pmset` or a Linux host without the `thermal_throttle` counters; `doctor` has a row for each.

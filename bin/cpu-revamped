@@ -82,6 +82,8 @@ sampling:
   --throttle-when-detached 0|1
                               1 stops sampling while no client is attached
   --render MODE               jobs or options
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
   --graph-width COUNT         samples kept for the graph
 
 tiers:
@@ -156,6 +158,20 @@ tmux options:
                                     1 stops sampling while no client is
                                     attached (default 0)
   @cpu_revamped_render              jobs or options (default jobs)
+  @cpu_revamped_medium              placeholders a client between the two
+                                    breakpoints shows (default percentage
+                                    icon fg_color bg_color temp temp_icon
+                                    temp_fg_color temp_bg_color load
+                                    load_color alert sep_left sep_right
+                                    throttle)
+  @cpu_revamped_compact             placeholders a client below the lower
+                                    breakpoint shows (default percentage
+                                    icon fg_color bg_color temp_fg_color
+                                    temp_bg_color load_color alert
+                                    sep_left sep_right throttle)
+  @revamped_breakpoints             the two widths in columns that pick
+                                    the full, medium and compact forms,
+                                    shared by the family (default 120 200)
   @cpu_revamped_graph_width         samples kept for the graph (default 20)
   @cpu_revamped_medium_thresh       percent that starts the medium tier
                                     (default 30)
@@ -225,7 +241,11 @@ notes:
   nothing. #{cpu_throttle} prints while the CPU is held back, and
   --notify 1 needs it in the status line. With --render options each
   placeholder reads a tmux option that a background process fills on
-  every tick, so a status refresh starts no process.
+  every tick, so a status refresh starts no process. A client narrower
+  than the higher breakpoint shows only the placeholders --medium names,
+  and one narrower than the lower breakpoint only those --compact names;
+  all keeps every one, off none, and @revamped_breakpoints off shows every
+  placeholder at any width.
 
 examples:
   cpu-revamped status percentage

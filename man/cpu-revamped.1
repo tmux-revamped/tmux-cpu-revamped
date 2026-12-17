@@ -177,6 +177,15 @@ Seconds the temperature, the clock, the load averages, the busiest process, the 
 .B @cpu_revamped_render
 jobs turns each placeholder into a call the status line runs. options turns it into a read of a tmux option that the daemon fills, so a status refresh starts no process. Any other value means jobs. The default is jobs.
 .TP
+.B @cpu_revamped_medium
+The placeholders, named without cpu_ and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle.
+.TP
+.B @cpu_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
+.TP
 .B @cpu_revamped_medium_thresh
 Load percent at which the tier becomes medium. The default is 30.
 .TP

@@ -26,6 +26,8 @@ _cpu_revamped() {
     '--detail-interval[seconds the details stay fresh]:value:' \
     '--throttle-when-detached[1 stops sampling while no client is attached]:value:(0 1)' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--medium-thresh[percent that starts the medium tier]:value:' \
     '--high-thresh[percent that starts the high tier]:value:' \
     '--temp-medium-thresh[degrees that start the medium temperature tier]:value:' \

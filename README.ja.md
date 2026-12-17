@@ -181,6 +181,15 @@ set -g @cpu_revamped_render 'options'
 set -g @cpu_revamped_fixed_width 'on'
 ```
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@cpu_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@cpu_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @cpu_revamped_compact 'percentage temp_fg_color'
+```
+
 ### 段階ごとの色
 
 段階のスタイルは既定では空なので、設定するまで `#{cpu_fg_color}`、`#{cpu_bg_color}`、`#{cpu_temp_fg_color}`、`#{cpu_temp_bg_color}`、`#{cpu_load_color}` は何も出力しません。以下の配色は、low を緑、medium を黄、high を赤に対応させています。
@@ -222,6 +231,9 @@ set -g @cpu_revamped_fixed_width 'on'
 | `@cpu_revamped_detail_interval` | `60` | 温度、クロック、ロードアベレージ、コア数、最も忙しいプロセス、ガバナーが新しいとみなされる秒数です |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` でクライアントが接続されていない間は計測しません。ステータスラインは最後の計測値を保ちます |
 | `@cpu_revamped_render` | `jobs` | `options` にすると `#()` の呼び出しの代わりに公開済みのオプションを読みます。それ以外の値は `jobs` として扱います |
+| `@cpu_revamped_medium` | `percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@cpu_revamped_compact` | `percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@cpu_revamped_graph_width` | `20` | `#{cpu_graph}` のために残す計測値の数です |
 
 ### 段階とアラート

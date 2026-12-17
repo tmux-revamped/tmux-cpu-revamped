@@ -11,6 +11,8 @@ interval	5
 detail_interval	60
 throttle_when_detached	0
 render	jobs
+medium	percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle
+compact	percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle
 medium_thresh	30
 high_thresh	80
 temp_medium_thresh	65
@@ -70,7 +72,7 @@ sep_right	
 sep_bg	default
 throttle_icon	throttled
 notify	0'
-CPU_REVAMPED_NAMES='popup_key popup_width popup_height popup_command interval detail_interval throttle_when_detached render medium_thresh high_thresh temp_medium_thresh temp_high_thresh load_medium_ratio load_high_ratio low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color temp_low_icon temp_medium_icon temp_high_icon temp_low_fg_color temp_medium_fg_color temp_high_fg_color temp_low_bg_color temp_medium_bg_color temp_high_bg_color alert_icon temp_unit percentage_format temp_format freq_format load_format icons fixed_width percentage_label temp_label freq_label load_label load5_label load15_label count_label graph_label top_process_label governor_label percentage_width temp_width freq_width load_width load5_width load15_width count_width graph_width top_process_width governor_width cores_label cores_width sep_left sep_right sep_bg throttle_icon notify'
+CPU_REVAMPED_NAMES='popup_key popup_width popup_height popup_command interval detail_interval throttle_when_detached render medium compact medium_thresh high_thresh temp_medium_thresh temp_high_thresh load_medium_ratio load_high_ratio low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color temp_low_icon temp_medium_icon temp_high_icon temp_low_fg_color temp_medium_fg_color temp_high_fg_color temp_low_bg_color temp_medium_bg_color temp_high_bg_color alert_icon temp_unit percentage_format temp_format freq_format load_format icons fixed_width percentage_label temp_label freq_label load_label load5_label load15_label count_label graph_label top_process_label governor_label percentage_width temp_width freq_width load_width load5_width load15_width count_width graph_width top_process_width governor_width cores_label cores_width sep_left sep_right sep_bg throttle_icon notify'
 CPU_REVAMPED_CARRIED='popup_width popup_height popup_command interval detail_interval throttle_when_detached render medium_thresh high_thresh temp_medium_thresh temp_high_thresh load_medium_ratio load_high_ratio low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color temp_low_icon temp_medium_icon temp_high_icon temp_low_fg_color temp_medium_fg_color temp_high_fg_color temp_low_bg_color temp_medium_bg_color temp_high_bg_color alert_icon temp_unit percentage_format temp_format freq_format load_format icons fixed_width percentage_label temp_label freq_label load_label load5_label load15_label count_label graph_label top_process_label governor_label percentage_width temp_width freq_width load_width load5_width load15_width count_width graph_width top_process_width governor_width cores_label cores_width sep_left sep_right sep_bg throttle_icon notify'
 CPU_REVAMPED_LIVE='percent temp freq load load5 load15 count top_process governor history percent_ts percent_lock percent_lock_ts temp_ts freq_ts load_ts top_process_ts governor_ts cores cores_stat cores_ts throttle throttle_count throttle_ts notified published'
 CPU_REVAMPED_S_popup_key='M-c'
@@ -81,6 +83,9 @@ CPU_REVAMPED_S_interval='5'
 CPU_REVAMPED_S_detail_interval='60'
 CPU_REVAMPED_S_throttle_when_detached='0'
 CPU_REVAMPED_S_render='jobs'
+CPU_REVAMPED_S_medium='percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle'
+CPU_REVAMPED_S_compact='percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle'
+CPU_REVAMPED_S_breakpoints=''
 CPU_REVAMPED_S_medium_thresh='30'
 CPU_REVAMPED_S_high_thresh='80'
 CPU_REVAMPED_S_temp_medium_thresh='65'

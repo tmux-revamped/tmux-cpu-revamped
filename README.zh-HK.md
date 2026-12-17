@@ -181,6 +181,15 @@ set -g @cpu_revamped_render 'options'
 set -g @cpu_revamped_fixed_width 'on'
 ```
 
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@cpu_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@cpu_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @cpu_revamped_compact 'percentage temp_fg_color'
+```
+
 ### 級別顏色
 
 級別樣式預設為空，所以在你設定之前，`#{cpu_fg_color}`、`#{cpu_bg_color}`、`#{cpu_temp_fg_color}`、`#{cpu_temp_bg_color}` 和 `#{cpu_load_color}` 甚麼也不輸出。下面的配色把 low 對應為綠色，medium 為黃色，high 為紅色：
@@ -222,6 +231,9 @@ set -g @cpu_revamped_fixed_width 'on'
 | `@cpu_revamped_detail_interval` | `60` | 溫度、頻率、平均負載、核心數、最忙的進程和調速器保持新鮮的秒數 |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` 表示沒有客戶端連接時停止取樣；狀態列保留最後一次取樣 |
 | `@cpu_revamped_render` | `jobs` | `options` 讀取已發佈的選項，而不是執行 `#()` 呼叫；其他任何值都表示 `jobs` |
+| `@cpu_revamped_medium` | `percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@cpu_revamped_compact` | `percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（列數），整個系列共用；`off` 保持完整形式 |
 | `@cpu_revamped_graph_width` | `20` | `#{cpu_graph}` 保留的取樣數 |
 
 ### 級別和警報

@@ -19,7 +19,7 @@ CPU_REVAMPED_CPU_LOADED=1
 . "${REVAMPED_LIB}/notify.sh"
 
 cpu_revamped_format() {
-  printf '%s\n' "${CPU_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${CPU_REVAMPED_LIVE}" '{ printf "%s#{@cpu_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@cpu_revamped_%s}", name[i] } }'
+  printf '%s\n' "${CPU_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${CPU_REVAMPED_LIVE}" '{ printf "%s#{@cpu_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@cpu_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 cpu_revamped_resolve() {
@@ -38,6 +38,7 @@ cpu_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -1122,26 +1123,12 @@ cpu_revamped_plan_keys() {
 }
 
 cpu_revamped_replaced() {
-  printf '%s\n' "$1" | CPU_REVAMPED_PUT="${CPU_REVAMPED_JOB}" awk -v mode="${CPU_REVAMPED_S_render}" -v kinds="${CPU_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["CPU_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{cpu_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@cpu_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${CPU_REVAMPED_S_breakpoints}"
+  if [ "${CPU_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" '#{E:@cpu_revamped_out_' '}' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" "#(${CPU_REVAMPED_JOB} status " ')' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}"
 }
 
 cpu_revamped_used() {

@@ -181,6 +181,15 @@ set -g @cpu_revamped_render 'options'
 set -g @cpu_revamped_fixed_width 'on'
 ```
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@cpu_revamped_medium` names; below the lower one, only those `@cpu_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @cpu_revamped_compact 'percentage temp_fg_color'
+```
+
 ### Tier colors
 
 The tier styles are empty by default, so `#{cpu_fg_color}`, `#{cpu_bg_color}`, `#{cpu_temp_fg_color}`, `#{cpu_temp_bg_color}` and `#{cpu_load_color}` print nothing until you set them. These palettes map low to green, medium to yellow and high to red:
@@ -222,6 +231,9 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | `@cpu_revamped_detail_interval` | `60` | Seconds the temperature, the clock, the load averages, the core count, the busiest process and the governor stay fresh |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` stops sampling while no client is attached; the status line keeps the last sample |
 | `@cpu_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
+| `@cpu_revamped_medium` | `percentage icon fg_color bg_color temp temp_icon temp_fg_color temp_bg_color load load_color alert sep_left sep_right throttle` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@cpu_revamped_compact` | `percentage icon fg_color bg_color temp_fg_color temp_bg_color load_color alert sep_left sep_right throttle` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@cpu_revamped_graph_width` | `20` | Samples kept for `#{cpu_graph}` |
 
 ### Tiers and alerts
