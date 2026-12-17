@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-cpu-revamped</h1>
 
-# tmux-cpu-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示 CPU 负载、温度和频率，绝不阻塞渲染。</strong>
 
@@ -40,7 +40,7 @@ $ cpu-revamped status percentage
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 家族的最低版本，弹窗也需要它 |
 | btop, htop | 可选 | 弹窗打开的监视器；没有时运行 `top` |
 | gum | 可选 | `cpu-revamped` 的菜单、表格和颜色；没有它时所有命令输出纯文本 |
@@ -48,7 +48,7 @@ $ cpu-revamped status percentage
 它在 Linux 和 macOS 上运行，BSD、GNU、uutils 或 BusyBox 工具均可。每个数值都来自系统自带的来源：
 
 | 数值 | Linux | macOS Intel | macOS Apple Silicon |
-|:-----|:------|:------------|:--------------------|
+| :----- | :------ | :------------ | :-------------------- |
 | 负载 | `/proc/stat`，间隔 0.3 秒读两次 | `iostat`，其次 `top` | `iostat`，其次 `top` |
 | 温度 | thermal zone，其次 coretemp、k10temp、`sensors` | `osx-cpu-temp`，其次 `istats` | `macmon` |
 | 频率 | `/proc/cpuinfo`，其次 `scaling_cur_freq` | `sysctl hw.cpufrequency` | 按芯片世代查表得到的频率 |
@@ -60,7 +60,7 @@ $ cpu-revamped status percentage
 | 降频 | sysfs 中的 `thermal_throttle/*_throttle_count` | `pmset -g therm` | `pmset -g therm` |
 
 | 平台 | 温度工具 |
-|:-----|:---------|
+| :----- | :--------- |
 | macOS Apple Silicon | `brew install macmon`，无需 sudo 即可读取传感器 |
 | macOS Intel | `brew install osx-cpu-temp`，或 `gem install iStats` |
 | Linux | 大多数机器不需要；使用 `sensors` 备用来源时安装 `lm-sensors` |
@@ -100,7 +100,7 @@ run-shell ~/.tmux/plugins/tmux-cpu-revamped/cpu-revamped.tmux
 本插件显示 CPU 的忙碌程度，以及温度、频率、平均负载、核心数、最近负载的图表、最忙的进程，在 Linux 上还有调速器。状态栏显示 tmux 已经保存的值，后台采样负责更新它。
 
 | 占位符 | 输出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{cpu_percentage}` | CPU 负载，例如 `42%` |
 | `#{cpu_icon}` | 负载的档位图标 |
 | `#{cpu_fg_color}` | 负载档位的前景样式 |
@@ -141,7 +141,7 @@ set -g status-right '#{cpu_fg_color}#{cpu_icon} #{cpu_percentage}#[default] #{cp
 `@cpu_revamped_<metric>_label` 在某个指标的值非空时，在它前面打印一个图标或词。`@cpu_revamped_icons` 设为 `nerd` 时，下面每个指标前都有 Nerd Font 字形标签。指标自己的标签优先于这组字形，设为空的标签表示默认值，所以字形保留。默认的 `ascii` 不加标签。
 
 | 指标 | `nerd` 字形 |
-|:-----|:------------|
+| :----- | :------------ |
 | `percentage` | U+F029A |
 | `temp` | U+F050F |
 | `freq` | U+F04C5 |
@@ -186,7 +186,7 @@ set -g @cpu_revamped_fixed_width 'on'
 档位样式默认为空，所以在你设置之前，`#{cpu_fg_color}`、`#{cpu_bg_color}`、`#{cpu_temp_fg_color}`、`#{cpu_temp_bg_color}` 和 `#{cpu_load_color}` 什么也不输出。下面的配色把 low 映射为绿色，medium 为黄色，high 为红色：
 
 | 主题 | 低 | 中 | 高 |
-|:-----|:---|:---|:---|
+| :----- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -197,7 +197,7 @@ set -g @cpu_revamped_fixed_width 'on'
 每个值写成一个样式，例如 `set -g @cpu_revamped_low_fg_color '#[fg=#a6e3a1]'`。温度档位用同样的样式，写在 `@cpu_revamped_temp_<tier>_fg_color` 下。
 
 | 命令 | 作用 |
-|:-----|:-----|
+| :----- | :----- |
 | `cpu-revamped apply` | 绑定弹窗按键并立即填充占位符；tmux 加载插件时由入口脚本运行它 |
 | `cpu-revamped list` | 打印 `apply` 会发送的每条命令，不做任何更改；`--json` 打印一个对象 |
 | `cpu-revamped status NAME` | 打印一个占位符，例如 `percentage`、`temp` 或 `graph`；状态栏运行它 |
@@ -217,7 +217,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 采样
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@cpu_revamped_interval` | `5` | 负载采样保持新鲜的秒数 |
 | `@cpu_revamped_detail_interval` | `60` | 温度、频率、平均负载、核心数、最忙的进程和调速器保持新鲜的秒数 |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` 表示没有客户端连接时停止采样；状态栏保留最后一次采样 |
@@ -227,7 +227,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 档位和警报
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@cpu_revamped_medium_thresh` | `30` | 档位变为 medium 的负载百分比 |
 | `@cpu_revamped_high_thresh` | `80` | 档位变为 high 的负载百分比，也是 `#{cpu_alert}` 出现的百分比 |
 | `@cpu_revamped_low_icon` | `▰▱▱` | low 负载档位的图标 |
@@ -257,7 +257,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### Powerline 和降频
 
 | 选项 | 默认值 | 含义 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@cpu_revamped_sep_left` | U+E0B2 | `#{cpu_sep_left}` 显示的内容；`off` 什么也不显示 |
 | `@cpu_revamped_sep_right` | U+E0B0 | `#{cpu_sep_right}` 显示的内容；`off` 什么也不显示 |
 | `@cpu_revamped_sep_bg` | `default` | 两个箭头后面的背景色 |
@@ -267,7 +267,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 格式和标签
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@cpu_revamped_temp_unit` | `C` | `C` 或 `F` |
 | `@cpu_revamped_percentage_format` | `%s%%` | 负载的 printf 格式 |
 | `@cpu_revamped_temp_format` | `%s°C` | 温度的 printf 格式；单位跟随 `@cpu_revamped_temp_unit` |
@@ -283,7 +283,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 弹窗
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@cpu_revamped_popup_key` | `M-c` | 打开详情弹窗的前缀键；`off` 表示不绑定 |
 | `@cpu_revamped_popup_command` | 依次为 btop、htop、top | 弹窗运行的命令，可带参数；未安装的命令会在消息中点名 |
 | `@cpu_revamped_popup_width` | `80%` | 弹窗宽度 |
@@ -294,7 +294,7 @@ set -g @cpu_revamped_fixed_width 'on'
 插件自己写入这些选项，不要设置它们。
 
 | 选项 | 保存的内容 |
-|:-----|:-----------|
+| :----- | :----------- |
 | `@cpu_revamped_published` | 状态栏使用的指标，在加载时记录，使 options 模式只写入这些 |
 | `@cpu_revamped_history` | `#{cpu_graph}` 背后的最近负载采样 |
 | `@cpu_revamped_cores`、`_cores_stat`、`_throttle`、`_throttle_count`、`_notified` | 每核比例和计数器、降频标志及其计数，以及当前这段降频是否已通知 |
@@ -305,7 +305,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ## 按键绑定
 
 | 按键 | 动作 | 默认 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-c` | 在弹窗中打开 CPU 监视器：你指定的命令，否则 btop，否则 htop，否则 top | 已绑定 |
 
 `@cpu_revamped_popup_key` 可指定另一个按键，`off` 表示不绑定。默认按键已被其他绑定占用时会被放过，`cpu-revamped doctor` 会说明。
@@ -420,19 +420,19 @@ tmux 加载插件时，[`cpu-revamped.tmux`](cpu-revamped.tmux) 运行一次。�
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -459,7 +459,7 @@ tmux 加载插件时，[`cpu-revamped.tmux`](cpu-revamped.tmux) 运行一次。�
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

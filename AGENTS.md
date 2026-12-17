@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-cpu-revamped. What it is and 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`cpu-revamped.tmux`](cpu-revamped.tmux) | The entry point TPM runs: it runs `bin/cpu-revamped apply` |
 | [`bin/cpu-revamped`](bin/cpu-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `popup`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup` and `daemon` run without loading the interface modules |
 | [`lib/cpu.sh`](lib/cpu.sh) | Reading the settings and the stored sample, the readers for both systems, the figures, the placeholders with their labels and widths, the publisher's tick, the popup and the binding |

@@ -2,30 +2,25 @@
 
 ## [3.1.2](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.1...v3.1.2) (2026-11-30)
 
-
 ### Bug Fixes
 
 * keep a multi-line status line whole ([40c2178](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/40c21786099f53866156a0677a672b43acf2fa9d))
 
 ## [3.1.1](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.0...v3.1.1) (2026-11-29)
 
-
 ### Bug Fixes
 
 * meet the family's lint and test rules ([a739aa9](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/a739aa9fc0253a9cc8c999dd35690521c0b93485))
 
-# [3.1.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.0.0...v3.1.0) (2026-11-20)
-
+## [3.1.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.0.0...v3.1.0) (2026-11-20)
 
 ### Features
 
 * add per-core bars, throttling and arrows ([2bfa589](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/2bfa589f6e47c17e7c91544699dc008066925a1d))
 
-# [3.0.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v2.0.0...v3.0.0) (2026-11-19)
-
+## [3.0.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v2.0.0...v3.0.0) (2026-11-19)
 
 * feat!: rewrite the plugin in POSIX sh ([d8be22d](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/d8be22ddbe689c9c06701bd690d1fde523844078))
-
 
 ### BREAKING CHANGES
 
@@ -41,11 +36,9 @@ not a number, a temperature unit other than C or F, or a throttle
 other than 0 or 1 is refused; the same value in a tmux option still
 works and doctor names it.
 
-# [2.0.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v1.3.0...v2.0.0) (2026-11-18)
-
+## [2.0.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v1.3.0...v2.0.0) (2026-11-18)
 
 * feat!: one default key per plugin, allocated family wide ([8ba0b41](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/8ba0b41b788591c4f25b55c2a808f48af894c932))
-
 
 ### Bug Fixes
 
@@ -71,11 +64,9 @@ works and doctor names it.
 * rank the busiest process under the C locale ([b28e46a](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/b28e46a930de331923d8c7a31898befcfd810971))
 * **ticker:** detach the daemon from caller stdin ([c051bfa](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/c051bfab3532a911682b703b8a2bf640e53cf7fa))
 
-
 ### Documentation
 
 * add the settings and value rules ([149ef6e](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/149ef6eed744a8b5b3aad9e64802a12de498126b))
-
 
 ### Features
 
@@ -88,11 +79,9 @@ works and doctor names it.
 * label each metric with an icon ([901fa74](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/901fa74692e0217cd40ad202b4aa6fcb640892a2))
 * read Apple Silicon CPU temperature ([dc210ee](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/dc210ee98d881a1895570b5b41c5b2dca37ba009))
 
-
 ### Performance Improvements
 
 * cut the cost of each options-mode tick ([106a022](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/106a022b7c85653fdd80283d9652ab31d7a2257f))
-
 
 ### BREAKING CHANGES
 
@@ -105,35 +94,35 @@ keys to the new ones and shows how to restore any of them.
 
 ### Added
 
-- History sparkline `#{cpu_graph}` driven by a bounded ring buffer kept in a
+* History sparkline `#{cpu_graph}` driven by a bounded ring buffer kept in a
   tmux user-option, so load trends show as `▁▂▄▆█` with no temp file.
-- Top CPU process `#{cpu_top_process}`, sampled in the worker, answers what is
+* Top CPU process `#{cpu_top_process}`, sampled in the worker, answers what is
   eating the CPU right now.
-- CPU governor `#{cpu_governor}` on Linux, confirming powersave vs performance.
-- Five and fifteen minute load averages `#{cpu_load5}` and `#{cpu_load15}`
+* CPU governor `#{cpu_governor}` on Linux, confirming powersave vs performance.
+* Five and fifteen minute load averages `#{cpu_load5}` and `#{cpu_load15}`
   alongside the existing one-minute value.
-- Core-relative load color `#{cpu_load_color}`, so the same absolute load reads
+* Core-relative load color `#{cpu_load_color}`, so the same absolute load reads
   green on a many-core box and red on a small one.
-- Alert glyph `#{cpu_alert}` that appears when load or temperature crosses its
+* Alert glyph `#{cpu_alert}` that appears when load or temperature crosses its
   high threshold.
-- Detail popup bound to `prefix + C`, opening btop through a mockable tmux seam,
+* Detail popup bound to `prefix + C`, opening btop through a mockable tmux seam,
   gated on tmux 3.2 with a message fallback on older versions.
-- `doctor` subcommand that reports the platform, popup support, the temperature
+* `doctor` subcommand that reports the platform, popup support, the temperature
   source, and which optional tools are installed.
-- Optional worker throttle `@cpu_revamped_throttle_when_detached`, which stops
+* Optional worker throttle `@cpu_revamped_throttle_when_detached`, which stops
   resampling when no client is attached.
 
 ## [1.2.0] - 2026-06-23
 
 ### Added
 
-- AMD Ryzen CPU temperature now reads directly from the `k10temp` hwmon sensor,
+* AMD Ryzen CPU temperature now reads directly from the `k10temp` hwmon sensor,
   preferring the Tctl die reading, so the temperature shows up even when
   `lm-sensors` is not installed.
 
 ### Changed
 
-- Reviewed the upstream `tmux-plugins/tmux-cpu` open issues and pull requests.
+* Reviewed the upstream `tmux-plugins/tmux-cpu` open issues and pull requests.
   Confirmed the time formatting uses no GNU-only `date` flags (PR #97), and
   widened the temperature path to cover Ryzen without `sensors` (PR #81).
 
@@ -141,25 +130,25 @@ keys to the new ones and shows how to restore any of them.
 
 ### Added
 
-- CPU frequency placeholder `#{cpu_freq}` with a per-chip clock table on Apple
+* CPU frequency placeholder `#{cpu_freq}` with a per-chip clock table on Apple
   Silicon, `sysctl` on Intel macOS, and `/proc/cpuinfo` or scaling on Linux.
-- Load-average placeholder `#{cpu_load}` and CPU-count placeholder `#{cpu_count}`.
-- macOS CPU temperature via `istats` as a fallback to `osx-cpu-temp`.
-- Richer Linux temperature: typed thermal zones, coretemp hwmon, and more
+* Load-average placeholder `#{cpu_load}` and CPU-count placeholder `#{cpu_count}`.
+* macOS CPU temperature via `istats` as a fallback to `osx-cpu-temp`.
+* Richer Linux temperature: typed thermal zones, coretemp hwmon, and more
   `sensors` labels (Tdie, k10temp, CPU Temperature).
 
 ## [1.0.0] - 2026-06-19
 
 ### Added
 
-- CPU load placeholders: `#{cpu_percentage}`, `#{cpu_icon}`, `#{cpu_fg_color}`,
+* CPU load placeholders: `#{cpu_percentage}`, `#{cpu_icon}`, `#{cpu_fg_color}`,
   `#{cpu_bg_color}`.
-- CPU temperature placeholders: `#{cpu_temp}`, `#{cpu_temp_icon}`,
+* CPU temperature placeholders: `#{cpu_temp}`, `#{cpu_temp_icon}`,
   `#{cpu_temp_fg_color}`, `#{cpu_temp_bg_color}`.
-- Non-blocking design: load is sampled in a background worker and read from a
+* Non-blocking design: load is sampled in a background worker and read from a
   tmux user-option, so the status render never waits and no temp files are used.
-- macOS load via `top`, Linux load via a `/proc/stat` delta.
-- Temperature via `osx-cpu-temp` on macOS and `sensors` or a thermal zone on
+* macOS load via `top`, Linux load via a `/proc/stat` delta.
+* Temperature via `osx-cpu-temp` on macOS and `sensors` or a thermal zone on
   Linux, rendering empty when no sensor is present.
-- Configurable thresholds, icons, colors, format strings, and Celsius or
+* Configurable thresholds, icons, colors, format strings, and Celsius or
   Fahrenheit units.

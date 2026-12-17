@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-cpu-revamped</h1>
 
-# tmux-cpu-revamped
+<div align="center">
 
 <strong>CPUの負荷、温度、周波数をtmuxのステータスバーに表示し、描画を一切止めません。</strong>
 
@@ -40,7 +40,7 @@ $ cpu-revamped status percentage
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | btop, htop | 任意 | ポップアップが開くモニター。なければ `top` を実行します |
 | gum | 任意 | `cpu-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -48,7 +48,7 @@ $ cpu-revamped status percentage
 Linux と macOS で、BSD、GNU、uutils、BusyBox のいずれのツールでも動作します。各値は OS に付属するものから取得します。
 
 | 値 | Linux | macOS Intel | macOS Apple Silicon |
-|:---|:------|:------------|:--------------------|
+| :--- | :------ | :------------ | :-------------------- |
 | 負荷 | `/proc/stat` を 0.3 秒おいて 2 回読みます | `iostat`、なければ `top` | `iostat`、なければ `top` |
 | 温度 | thermal zone、coretemp、k10temp、`sensors` の順です | `osx-cpu-temp`、なければ `istats` | `macmon` |
 | クロック | `/proc/cpuinfo`、なければ `scaling_cur_freq` | `sysctl hw.cpufrequency` | チップの世代ごとのクロックの表 |
@@ -60,7 +60,7 @@ Linux と macOS で、BSD、GNU、uutils、BusyBox のいずれのツールで�
 | スロットリング | sysfs の `thermal_throttle/*_throttle_count` | `pmset -g therm` | `pmset -g therm` |
 
 | プラットフォーム | 温度の取得ツール |
-|:-----------------|:-----------------|
+| :----------------- | :----------------- |
 | macOS Apple Silicon | `brew install macmon`。sudo なしでセンサーを読みます |
 | macOS Intel | `brew install osx-cpu-temp`、または `gem install iStats` |
 | Linux | ほとんどの環境では不要です。`sensors` を使う場合は `lm-sensors` を入れます |
@@ -100,7 +100,7 @@ run-shell ~/.tmux/plugins/tmux-cpu-revamped/cpu-revamped.tmux
 このプラグインは、CPU の負荷を、温度、クロック、ロードアベレージ、コア数、最近の負荷のグラフ、最も忙しいプロセス、Linux ではガバナーとともに表示します。ステータスラインは tmux がすでに持っている値を表示し、バックグラウンドの計測がそれを更新します。
 
 | プレースホルダー | 出力 |
-|:-----------------|:-----|
+| :----------------- | :----- |
 | `#{cpu_percentage}` | CPU の負荷で、たとえば`42%`です |
 | `#{cpu_icon}` | 負荷の段階を示すアイコンです |
 | `#{cpu_fg_color}` | 負荷の段階に応じた前景のスタイルです |
@@ -141,7 +141,7 @@ set -g status-right '#{cpu_fg_color}#{cpu_icon} #{cpu_percentage}#[default] #{cp
 `@cpu_revamped_<metric>_label` は、値が空でないときだけ、1 つの指標の前にアイコンや語を表示します。`@cpu_revamped_icons` を `nerd` にすると、下の各指標に Nerd Font の記号のラベルが付きます。指標ごとのラベルはこのセットより優先され、空にしたラベルは既定値を意味するので記号は残ります。既定の `ascii` はラベルを付けません。
 
 | 指標 | `nerd` のグリフ |
-|:-----|:----------------|
+| :----- | :---------------- |
 | `percentage` | U+F029A |
 | `temp` | U+F050F |
 | `freq` | U+F04C5 |
@@ -186,7 +186,7 @@ set -g @cpu_revamped_fixed_width 'on'
 段階のスタイルは既定では空なので、設定するまで `#{cpu_fg_color}`、`#{cpu_bg_color}`、`#{cpu_temp_fg_color}`、`#{cpu_temp_bg_color}`、`#{cpu_load_color}` は何も出力しません。以下の配色は、low を緑、medium を黄、high を赤に対応させています。
 
 | テーマ | 少 | 中 | 多 |
-|:-------|:---|:---|:---|
+| :------- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -197,7 +197,7 @@ set -g @cpu_revamped_fixed_width 'on'
 各値は `set -g @cpu_revamped_low_fg_color '#[fg=#a6e3a1]'` のようにスタイルとして指定します。温度の段階は `@cpu_revamped_temp_<tier>_fg_color` に同じスタイルを指定します。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `cpu-revamped apply` | ポップアップのキーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `cpu-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `cpu-revamped status NAME` | プレースホルダーを 1 つ出力します。`percentage`、`temp`、`graph` などで、ステータスラインが実行します |
@@ -217,7 +217,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 計測
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@cpu_revamped_interval` | `5` | 負荷の計測値が新しいとみなされる秒数です |
 | `@cpu_revamped_detail_interval` | `60` | 温度、クロック、ロードアベレージ、コア数、最も忙しいプロセス、ガバナーが新しいとみなされる秒数です |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` でクライアントが接続されていない間は計測しません。ステータスラインは最後の計測値を保ちます |
@@ -227,7 +227,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 段階とアラート
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@cpu_revamped_medium_thresh` | `30` | 段階がmediumになる負荷のパーセントです |
 | `@cpu_revamped_high_thresh` | `80` | 段階がhighになる負荷のパーセントで、`#{cpu_alert}`が表示される値でもあります |
 | `@cpu_revamped_low_icon` | `▰▱▱` | low段階のアイコンです |
@@ -257,7 +257,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### パワーラインとスロットリング
 
 | オプション | 既定値 | 意味 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@cpu_revamped_sep_left` | U+E0B2 | `#{cpu_sep_left}`が表示するものです。`off`で何も表示しません |
 | `@cpu_revamped_sep_right` | U+E0B0 | `#{cpu_sep_right}`が表示するものです。`off`で何も表示しません |
 | `@cpu_revamped_sep_bg` | `default` | 2つの矢印の背後の背景色です |
@@ -267,7 +267,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### 書式とラベル
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@cpu_revamped_temp_unit` | `C` | `C`または`F`です |
 | `@cpu_revamped_percentage_format` | `%s%%` | 負荷のprintf書式です |
 | `@cpu_revamped_temp_format` | `%s°C` | 温度のprintf書式です。単位は`@cpu_revamped_temp_unit`に従います |
@@ -283,7 +283,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ### ポップアップ
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@cpu_revamped_popup_key` | `M-c` | 詳細のポップアップを開くプレフィックスキーです。`off`で何も割り当てません |
 | `@cpu_revamped_popup_command` | btop、htop、top の順 | ポップアップが実行するコマンドで、引数も指定できます。インストールされていないものはメッセージで名前を表示します |
 | `@cpu_revamped_popup_width` | `80%` | ポップアップの幅です |
@@ -294,7 +294,7 @@ set -g @cpu_revamped_fixed_width 'on'
 以下のオプションはプラグイン自身が書き込みます。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-----------|:-------------|
+| :----------- | :------------- |
 | `@cpu_revamped_published` | ステータス行が使う指標で、オプションモードがそれだけを書き込むよう読み込み時に記録します |
 | `@cpu_revamped_history` | `#{cpu_graph}`のもとになる、最近の負荷の計測値です |
 | `@cpu_revamped_cores`、`_cores_stat`、`_throttle`、`_throttle_count`、`_notified` | コアごとの割合とカウンター、スロットリングの状態とそのカウント、現在の期間を通知したかどうかです |
@@ -305,7 +305,7 @@ set -g @cpu_revamped_fixed_width 'on'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-c` | CPU のモニターをポップアップで開きます。指定したコマンド、なければ btop、htop、top の順です | 割り当て済み |
 
 `@cpu_revamped_popup_key` で別のキーを指定でき、`off` にすると割り当てません。既定のキーがすでに他で使われている場合は触れず、`cpu-revamped doctor` がそれを表示します。
@@ -420,19 +420,19 @@ tmux がプラグインを読み込むと、[`cpu-revamped.tmux`](cpu-revamped.t
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -459,7 +459,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

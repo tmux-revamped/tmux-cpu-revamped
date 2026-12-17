@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-cpu-revamped</h1>
 
-# tmux-cpu-revamped
+<div align="center">
 
 <strong>CPU load, temperature, and frequency in your tmux status bar, without ever blocking the render.</strong>
 
@@ -40,7 +40,7 @@ $ cpu-revamped status percentage
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | btop, htop | optional | the monitor the popup opens; without them it runs `top` |
 | gum | optional | the menu, tables and colours of `cpu-revamped`; without it every command prints plain text |
@@ -48,7 +48,7 @@ $ cpu-revamped status percentage
 It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure comes from something the OS ships:
 
 | Figure | Linux | macOS Intel | macOS Apple Silicon |
-|:-------|:------|:------------|:--------------------|
+| :------- | :------ | :------------ | :-------------------- |
 | Load | `/proc/stat`, two reads 0.3 s apart | `iostat`, then `top` | `iostat`, then `top` |
 | Temperature | thermal zones, then coretemp, then k10temp, then `sensors` | `osx-cpu-temp`, then `istats` | `macmon` |
 | Clock | `/proc/cpuinfo`, then `scaling_cur_freq` | `sysctl hw.cpufrequency` | a table of the chip's clock by generation |
@@ -60,7 +60,7 @@ It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure c
 | Throttling | `thermal_throttle/*_throttle_count` in sysfs | `pmset -g therm` | `pmset -g therm` |
 
 | Platform | Temperature helper |
-|:---------|:-------------------|
+| :--------- | :------------------- |
 | macOS Apple Silicon | `brew install macmon`, which reads the sensors without sudo |
 | macOS Intel | `brew install osx-cpu-temp`, or `gem install iStats` |
 | Linux | none on most machines; `lm-sensors` for the `sensors` fallback |
@@ -100,7 +100,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin shows how busy the CPU is, with its temperature, clock, load averages, core count, a graph of the recent load, the busiest process and, on Linux, the governor. The status line prints a value tmux already holds, and a background sample refreshes it.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{cpu_percentage}` | CPU load, for example `42%` |
 | `#{cpu_icon}` | Tier icon for the load |
 | `#{cpu_fg_color}` | Foreground style for the load tier |
@@ -141,7 +141,7 @@ The same example, with a few more options, is in [examples/status-right.tmux.con
 `@cpu_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@cpu_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays. The default, `ascii`, adds no labels.
 
 | Metric | `nerd` glyph |
-|:-------|:-------------|
+| :------- | :------------- |
 | `percentage` | U+F029A |
 | `temp` | U+F050F |
 | `freq` | U+F04C5 |
@@ -186,7 +186,7 @@ set -g @cpu_revamped_fixed_width 'on'
 The tier styles are empty by default, so `#{cpu_fg_color}`, `#{cpu_bg_color}`, `#{cpu_temp_fg_color}`, `#{cpu_temp_bg_color}` and `#{cpu_load_color}` print nothing until you set them. These palettes map low to green, medium to yellow and high to red:
 
 | Theme | Low | Medium | High |
-|:------|:----|:-------|:-----|
+| :------ | :---- | :------- | :----- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -197,7 +197,7 @@ The tier styles are empty by default, so `#{cpu_fg_color}`, `#{cpu_bg_color}`, `
 Each value goes in a style, such as `set -g @cpu_revamped_low_fg_color '#[fg=#a6e3a1]'`. The temperature tiers take the same styles under `@cpu_revamped_temp_<tier>_fg_color`.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `cpu-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `cpu-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `cpu-revamped status NAME` | Prints one placeholder, such as `percentage`, `temp` or `graph`; the status line runs it |
@@ -217,7 +217,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Sampling
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@cpu_revamped_interval` | `5` | Seconds a sample of the load stays fresh |
 | `@cpu_revamped_detail_interval` | `60` | Seconds the temperature, the clock, the load averages, the core count, the busiest process and the governor stay fresh |
 | `@cpu_revamped_throttle_when_detached` | `0` | `1` stops sampling while no client is attached; the status line keeps the last sample |
@@ -227,7 +227,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Tiers and alerts
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@cpu_revamped_medium_thresh` | `30` | Load percent at which the tier becomes medium |
 | `@cpu_revamped_high_thresh` | `80` | Load percent at which the tier becomes high, and at which `#{cpu_alert}` prints |
 | `@cpu_revamped_low_icon` | `▰▱▱` | Icon for the low load tier |
@@ -257,7 +257,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Powerline and throttling
 
 | Option | Default | Meaning |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@cpu_revamped_sep_left` | U+E0B2 | What `#{cpu_sep_left}` prints; `off` prints nothing |
 | `@cpu_revamped_sep_right` | U+E0B0 | What `#{cpu_sep_right}` prints; `off` prints nothing |
 | `@cpu_revamped_sep_bg` | `default` | Background colour behind both arrows |
@@ -267,7 +267,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Formats and labels
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@cpu_revamped_temp_unit` | `C` | `C` or `F` |
 | `@cpu_revamped_percentage_format` | `%s%%` | printf format for the load |
 | `@cpu_revamped_temp_format` | `%s°C` | printf format for the temperature; the unit follows `@cpu_revamped_temp_unit` |
@@ -283,7 +283,7 @@ A metric that takes a label and a width is `percentage`, `temp`, `freq`, `load`,
 ### Popup
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@cpu_revamped_popup_key` | `M-c` | Prefix key that opens the detail popup. `off` binds nothing |
 | `@cpu_revamped_popup_command` | btop, then htop, then top | What the popup runs, with its arguments; one that is not installed is named in a message |
 | `@cpu_revamped_popup_width` | `80%` | Popup width |
@@ -294,7 +294,7 @@ A metric that takes a label and a width is `percentage`, `temp`, `freq`, `load`,
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@cpu_revamped_published` | The metrics the status line uses, recorded at load so options mode writes only those |
 | `@cpu_revamped_history` | The recent load samples behind `#{cpu_graph}` |
 | `@cpu_revamped_cores`, `_cores_stat`, `_throttle`, `_throttle_count`, `_notified` | The per-core shares and counters, the throttling flag and its counts, and whether the current episode was notified |
@@ -305,7 +305,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-c` | Opens a CPU monitor in a popup: your command, else btop, else htop, else top | Bound |
 
 `@cpu_revamped_popup_key` names another key, and `off` binds none. The default key is left alone when something else already holds it, and `cpu-revamped doctor` says so.
@@ -420,19 +420,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `iostat`
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -459,7 +459,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |
