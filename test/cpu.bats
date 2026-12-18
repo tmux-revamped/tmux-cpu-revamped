@@ -284,6 +284,120 @@ stored() {
   [[ "${output}" == $'\xe2\x96\x81\xe2\x96\x82\xe2\x96\x84\xe2\x96\x84\xe2\x96\x87\xe2\x96\x88\xe2\x96\x81\xe2\x96\x85\xe2\x96\x88' ]]
 }
 
+@test "cpu - the medium form prints the value with no label and no padding" {
+  # Arrange
+  sampled 42 999999
+  option percentage_label 'cpu:'
+  option fixed_width on
+
+  # Act
+  status_of "percentage medium"
+
+  # Assert
+  [[ "${output}" == "42%" ]]
+}
+
+@test "cpu - the compact form cuts a temperature to its figure and the degree sign" {
+  # Arrange
+  sampled 42 999999
+  option temp 54
+  option temp_label 'T:'
+
+  # Act
+  status_of "temp compact"
+
+  # Assert
+  [[ "${output}" == "54°" ]]
+}
+
+@test "cpu - the compact form cuts a clock to its figure and the unit's first letter" {
+  # Arrange
+  sampled 42 999999
+  option freq 3.2
+  option freq_format '%sGHz'
+  option freq_label 'F:'
+
+  # Act
+  status_of "freq compact"
+
+  # Assert
+  [[ "${output}" == "3.2G" ]]
+}
+
+@test "cpu - the compact form cuts a load average to one decimal" {
+  # Arrange
+  sampled 42 999999
+  option load 1.52
+  option load_label 'L:'
+
+  # Act
+  status_of "load compact"
+
+  # Assert
+  [[ "${output}" == "1.5" ]]
+}
+
+@test "cpu - the compact form of the graph draws only the last five samples" {
+  # Arrange
+  sampled 42 999999
+  option history "10 20 30 40 50 60 70"
+
+  # Act
+  status_of "graph compact"
+
+  # Assert
+  [[ "${output}" == $'\xe2\x96\x83\xe2\x96\x84\xe2\x96\x84\xe2\x96\x85\xe2\x96\x86' ]]
+}
+
+@test "cpu - the compact form of the per-core bars draws only the last five cores" {
+  # Arrange
+  sampled 42 999999
+  option cores "10 20 30 40 50 60 70"
+
+  # Act
+  status_of "cores compact"
+
+  # Assert
+  [[ "${output}" == $'\xe2\x96\x83\xe2\x96\x84\xe2\x96\x84\xe2\x96\x85\xe2\x96\x86' ]]
+}
+
+@test "cpu - the compact form cuts a process name to 8 characters" {
+  # Arrange
+  sampled 42 999999
+  option top_process "42 chromium-browser"
+
+  # Act
+  status_of "top_process compact"
+
+  # Assert
+  [[ "${output}" == "chromium 42%" ]]
+}
+
+@test "cpu - the compact form cuts the governor to its first 4 characters" {
+  # Arrange
+  sampled 42 999999
+  option governor powersave
+  option governor_label 'G:'
+
+  # Act
+  status_of "governor compact"
+
+  # Assert
+  [[ "${output}" == "powe" ]]
+}
+
+@test "cpu - a form the status command does not know prints the full form" {
+  # Arrange
+  sampled 42 999999
+  option percentage_label 'cpu:'
+
+  # Act
+  status_of "percentage wide"
+
+  # Assert
+  [[ "${output}" == "cpu: 42%" ]]
+}
+
 @test "cpu - a metric's label is printed before its value, and never alone" {
   # Arrange
   sampled 42
@@ -570,7 +684,11 @@ stored() {
   [[ "${status}" -eq 0 ]]
   holds out_percentage "80%%"
   holds out_top_process "My ##1 44%%"
-  run sent 'set-option -gq @cpu_revamped_out_percentage 80%% ; set-option -gq @cpu_revamped_out_top_process My ##1 44%% ; refresh-client -S -t client-a'
+  holds out_percentage_medium "80%%"
+  holds out_percentage_compact "80%%"
+  holds out_top_process_medium "My ##1 44%%"
+  holds out_top_process_compact "My ##1 44%%"
+  run sent 'set-option -gq @cpu_revamped_out_percentage 80%% ; set-option -gq @cpu_revamped_out_percentage_medium 80%% ; set-option -gq @cpu_revamped_out_percentage_compact 80%% ; set-option -gq @cpu_revamped_out_top_process My ##1 44%% ; set-option -gq @cpu_revamped_out_top_process_medium My ##1 44%% ; set-option -gq @cpu_revamped_out_top_process_compact My ##1 44%% ; refresh-client -S -t client-a'
   [[ "${output}" == "1" ]]
 }
 

@@ -4,8 +4,10 @@ cpu-revamped - load, temperature and clock in the status bar
 usage:
   cpu-revamped apply          bind the key and fill the placeholders
   cpu-revamped list           print what apply would send to tmux
-  cpu-revamped status NAME    print one placeholder: percentage, icon,
-                              fg_color, bg_color, temp, temp_icon,
+  cpu-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: percentage,
+                              icon, fg_color, bg_color, temp, temp_icon,
                               temp_fg_color, temp_bg_color, freq, load,
                               load5, load15, count, graph, top_process,
                               governor, load_color, alert, cores,

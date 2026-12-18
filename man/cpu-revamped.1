@@ -67,7 +67,7 @@ Bind the popup key and replace the status placeholders now. In the options rende
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored sample: percentage, icon, fg_color, bg_color, temp, temp_icon, temp_fg_color, temp_bg_color, freq, load, load5, load15, count, graph, top_process, governor, load_color, alert, cores, sep_left, sep_right or throttle. The status line runs it, and it starts a sample in the background when the stored one is older than the interval.
+Print one placeholder from the stored sample: percentage, icon, fg_color, bg_color, temp, temp_icon, temp_fg_color, temp_bg_color, freq, load, load5, load15, count, graph, top_process, governor, load_color, alert, cores, sep_left, sep_right or throttle. The status line runs it, and it starts a sample in the background when the stored one is older than the interval. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the label and the padding, and compact also cuts a temperature to its figure and degree sign, a clock to its figure and the first letter of its unit, a load average to one decimal, the graph and the per-core bars to their last five points, a process name to 8 characters and the governor to 4; any other second argument prints the full form.
 .TP
 .B refresh
 Sample the CPU now, read the details the status line uses, store the sample and say how much of the CPU is busy.

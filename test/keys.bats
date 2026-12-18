@@ -121,6 +121,7 @@ pane_is_plain() {
 
 @test "keys - in options mode the status line reads options a daemon fills" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting render options
   tmux set-option -g status-right '#{cpu_percentage} | #{cpu_top_process} end'
 

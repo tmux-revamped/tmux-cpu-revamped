@@ -113,6 +113,7 @@ settled() {
 
 @test "plan - a status line that ends in a semicolon keeps it, escaped, so tmux does not read it as a separator" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option popup_key off
@@ -140,7 +141,7 @@ settled() {
   [[ "${lines[1]}" == "set-option -gq @cpu_revamped_published percentage fg_color temp" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -151,7 +152,7 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status percentage) #{?#{e|>=:#{client_width},200},#(${tool} status temp),#{?#{e|>=:#{client_width},120},#(${tool} status temp),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${tool} status percentage),#{?#{e|>=:#{client_width},120},#(${tool} status percentage medium),#(${tool} status percentage compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status temp),#{?#{e|>=:#{client_width},120},#(${tool} status temp medium),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
   [[ "${lines[1]}" == "set-option -gq @cpu_revamped_published percentage temp graph" ]]
 }
 
@@ -168,11 +169,12 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@cpu_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@cpu_revamped_out_percentage},}}#{E:@cpu_revamped_out_graph}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@cpu_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@cpu_revamped_out_percentage_medium},}}#{?#{e|>=:#{client_width},100},#{E:@cpu_revamped_out_graph},#{?#{e|>=:#{client_width},80},#{E:@cpu_revamped_out_graph_medium},#{E:@cpu_revamped_out_graph_compact}}}" ]]
 }
 
 @test "plan - a render mode the plugin does not know means jobs" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option popup_key off
@@ -222,6 +224,7 @@ settled() {
 
 @test "plan - a setting given in the environment rides on the key and on every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{cpu_percentage}'
 
   # Act
@@ -245,6 +248,7 @@ settled() {
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{cpu_percentage}'
 
   # Act
@@ -260,6 +264,7 @@ settled() {
 
 @test "plan - when tmux refuses the batch each command is sent alone, and the bad one fails the run" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option popup_key F99
@@ -309,6 +314,23 @@ settled() {
   [[ "${status}" -eq 0 ]]
   holds out_count "4"
   holds ticker_pid someone-else
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one" {
+  # Arrange
+  linux_host
+  option published "percentage"
+  option percentage_label 'C'
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_percentage "C 80%%"
+  holds out_percentage_medium "80%%"
+  holds out_percentage_compact "80%%"
 }
 
 @test "plan - the popup opens btop when it is installed, at the size the options give" {
@@ -429,6 +451,7 @@ settled() {
 
 @test "plan - a format given in the environment rides on the job with its percent signs doubled, since tmux reads the status line as a time format" {
   # Arrange
+  var @revamped_breakpoints off
   option popup_key off
   var status-right '#{cpu_percentage}'
 

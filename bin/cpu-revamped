@@ -53,8 +53,10 @@ cpu-revamped - load, temperature and clock in the status bar
 usage:
   cpu-revamped apply          bind the key and fill the placeholders
   cpu-revamped list           print what apply would send to tmux
-  cpu-revamped status NAME    print one placeholder: percentage, icon,
-                              fg_color, bg_color, temp, temp_icon,
+  cpu-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: percentage,
+                              icon, fg_color, bg_color, temp, temp_icon,
                               temp_fg_color, temp_bg_color, freq, load,
                               load5, load15, count, graph, top_process,
                               governor, load_color, alert, cores,
@@ -443,7 +445,7 @@ cpu_revamped_card() {
 
 cpu_revamped_status_command() {
   case " ${CPU_REVAMPED_METRICS} " in
-  *" ${1:-} "*) cpu_revamped_status "$1" ;;
+  *" ${1:-} "*) cpu_revamped_status "$1" "${2:-}" ;;
   *) cpu_revamped_status_refused "${1:-}" ;;
   esac
 }
@@ -584,7 +586,7 @@ cpu_revamped_run() {
   [ -z "${cpu_revamped_json}" ] || [ "${1:-}" = list ] || cpu_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) cpu_revamped_apply ;;
-  status) cpu_revamped_status_command "${2:-}" ;;
+  status) cpu_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) cpu_revamped_popup ;;
   daemon) cpu_revamped_daemon_command ;;
   *)

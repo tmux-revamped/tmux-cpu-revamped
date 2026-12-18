@@ -62,6 +62,22 @@ host_walk() {
   [[ "${output}" == "250|150|90|" ]]
 }
 
+@test "entrypoint - a client draws the label at full width and a shortened value at compact width" {
+  # Arrange
+  tmux set-option -g @cpu_revamped_percentage_label C
+  tmux set-option -g @cpu_revamped_temp_label T
+  tmux set-option -g @cpu_revamped_medium 'percentage load'
+  tmux set-option -g @cpu_revamped_compact 'percentage load'
+  tmux set-option -g status-right '[#{cpu_percentage}][#{cpu_load}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[C 30%][0.50]' 150 '[30%][0.50]' 90 '[30%][0.5]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after
@@ -118,6 +134,7 @@ host_walk() {
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g CPU_REVAMPED_PERCENTAGE_FORMAT 'cpu %s%%'
   tmux set-option -g status-right '#{cpu_percentage} end'
 
@@ -130,6 +147,7 @@ host_walk() {
 
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the load and takes its key" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/cpu-revamped.tmux" "${copy}/"
@@ -207,6 +225,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @cpu_revamped_render options
   tmux set-option -g status-right $'a\n#{cpu_percentage} \\n\nb'
 

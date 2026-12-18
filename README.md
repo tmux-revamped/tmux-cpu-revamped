@@ -183,7 +183,7 @@ set -g @cpu_revamped_fixed_width 'on'
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@cpu_revamped_medium` names; below the lower one, only those `@cpu_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label and padding; in the compact form a temperature also drops to its figure and degree sign, such as `54°`, a clock to its figure and unit letter, such as `3.2G`, a load average to one decimal, the graph and the per-core bars to their last five points, a process name to 8 characters and the governor to 4. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@cpu_revamped_medium` names; below the lower one, only those `@cpu_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -209,7 +209,7 @@ Each value goes in a style, such as `set -g @cpu_revamped_low_fg_color '#[fg=#a6
 | :-------- | :------------- |
 | `cpu-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `cpu-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `cpu-revamped status NAME` | Prints one placeholder, such as `percentage`, `temp` or `graph`; the status line runs it |
+| `cpu-revamped status NAME [FORM]` | Prints one placeholder, such as `percentage`, `temp` or `graph`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `cpu-revamped refresh` | Samples the CPU now and says how much of it is busy |
 | `cpu-revamped card` | Reads everything now and prints one row per figure |
 | `cpu-revamped popup` | Opens a CPU monitor in a tmux popup: the popup command, else btop, else htop, else top; the popup key runs it |

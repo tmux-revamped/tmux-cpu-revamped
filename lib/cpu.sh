@@ -901,10 +901,45 @@ cpu_revamped_value_alert() {
   fi
 }
 
+cpu_revamped_head() {
+  CPU_REVAMPED_HEAD=""
+  cpu_revamped_head_rest="$1"
+  cpu_revamped_head_left="$2"
+  while [ "${cpu_revamped_head_left}" -gt 0 ] && [ -n "${cpu_revamped_head_rest}" ]; do
+    cpu_revamped_head_next="${cpu_revamped_head_rest#?}"
+    CPU_REVAMPED_HEAD="${CPU_REVAMPED_HEAD}${cpu_revamped_head_rest%"${cpu_revamped_head_next}"}"
+    cpu_revamped_head_rest="${cpu_revamped_head_next}"
+    cpu_revamped_head_left=$((cpu_revamped_head_left - 1))
+  done
+}
+
+cpu_revamped_tail() {
+  CPU_REVAMPED_TAIL="$1"
+  cpu_revamped_tail_rest="$1"
+  cpu_revamped_tail_count=0
+  while [ -n "${cpu_revamped_tail_rest}" ]; do
+    cpu_revamped_tail_item="${cpu_revamped_tail_rest%% *}"
+    cpu_revamped_tail_rest="${cpu_revamped_tail_rest#"${cpu_revamped_tail_item}"}"
+    cpu_revamped_tail_rest="${cpu_revamped_tail_rest# }"
+    cpu_revamped_tail_count=$((cpu_revamped_tail_count + 1))
+  done
+  while [ "${cpu_revamped_tail_count}" -gt "${CPU_REVAMPED_COMPACT_POINTS}" ]; do
+    cpu_revamped_tail_item="${CPU_REVAMPED_TAIL%% *}"
+    CPU_REVAMPED_TAIL="${CPU_REVAMPED_TAIL#"${cpu_revamped_tail_item}"}"
+    CPU_REVAMPED_TAIL="${CPU_REVAMPED_TAIL# }"
+    cpu_revamped_tail_count=$((cpu_revamped_tail_count - 1))
+  done
+}
+
 cpu_revamped_value_top() {
   CPU_REVAMPED_OUT=""
   [ -n "${CPU_REVAMPED_S_top_process}" ] || return 0
-  cpu_revamped_doubled "${CPU_REVAMPED_S_top_process#* }"
+  cpu_revamped_value_top_name="${CPU_REVAMPED_S_top_process#* }"
+  if [ "${CPU_REVAMPED_FORM}" = compact ]; then
+    cpu_revamped_head "${cpu_revamped_value_top_name}" "${CPU_REVAMPED_COMPACT_PROCESS}"
+    cpu_revamped_value_top_name="${CPU_REVAMPED_HEAD}"
+  fi
+  cpu_revamped_doubled "${cpu_revamped_value_top_name}"
   CPU_REVAMPED_OUT="${CPU_REVAMPED_DOUBLED} ${CPU_REVAMPED_S_top_process%% *}%"
 }
 
@@ -1025,9 +1060,58 @@ cpu_revamped_label() {
   CPU_REVAMPED_LABEL=$(printf '%b' "${CPU_REVAMPED_GLYPH}")
 }
 
+cpu_revamped_one_decimal() {
+  cpu_revamped_one_decimal_whole="${CPU_REVAMPED_OUT%%.*}"
+  cpu_revamped_one_decimal_rest="${CPU_REVAMPED_OUT#*.}"
+  [ "${cpu_revamped_one_decimal_rest}" != "${CPU_REVAMPED_OUT}" ] || return 0
+  cpu_revamped_one_decimal_digits="${cpu_revamped_one_decimal_rest%%[!0-9]*}"
+  cpu_revamped_one_decimal_after="${cpu_revamped_one_decimal_rest#"${cpu_revamped_one_decimal_digits}"}"
+  cpu_revamped_one_decimal_first="${cpu_revamped_one_decimal_digits%"${cpu_revamped_one_decimal_digits#?}"}"
+  CPU_REVAMPED_OUT="${cpu_revamped_one_decimal_whole}.${cpu_revamped_one_decimal_first}${cpu_revamped_one_decimal_after}"
+}
+
+cpu_revamped_compact() {
+  case "$1" in
+  temp)
+    case "${CPU_REVAMPED_OUT}" in
+    *"°${CPU_REVAMPED_S_temp_unit}") CPU_REVAMPED_OUT="${CPU_REVAMPED_OUT%"${CPU_REVAMPED_S_temp_unit}"}" ;;
+    *) : ;;
+    esac
+    ;;
+  freq) CPU_REVAMPED_OUT="${CPU_REVAMPED_OUT%Hz}" ;;
+  load | load5 | load15) cpu_revamped_one_decimal ;;
+  graph)
+    cpu_revamped_tail "${CPU_REVAMPED_S_history}"
+    cpu_revamped_bars "${CPU_REVAMPED_TAIL}"
+    ;;
+  cores)
+    cpu_revamped_tail "${CPU_REVAMPED_S_cores}"
+    cpu_revamped_bars "${CPU_REVAMPED_TAIL}"
+    ;;
+  governor)
+    cpu_revamped_head "${CPU_REVAMPED_OUT}" "${CPU_REVAMPED_COMPACT_GOVERNOR}"
+    CPU_REVAMPED_OUT="${CPU_REVAMPED_HEAD}"
+    ;;
+  *) : ;;
+  esac
+}
+
 cpu_revamped_output() {
   cpu_revamped_value "$1" || return
   [ -n "${CPU_REVAMPED_OUT}" ] || return 0
+  case " ${CPU_REVAMPED_SHORT} " in
+  *" $1 "*)
+    case "${CPU_REVAMPED_FORM}" in
+    medium) return 0 ;;
+    compact)
+      cpu_revamped_compact "$1"
+      return 0
+      ;;
+    *) ;;
+    esac
+    ;;
+  *) ;;
+  esac
   case " ${CPU_REVAMPED_LABELLED} " in
   *" $1 "*) cpu_revamped_own "$1" ;;
   *) return 0 ;;
@@ -1043,6 +1127,10 @@ cpu_revamped_show() {
 }
 
 cpu_revamped_status() {
+  case "${2:-}" in
+  medium | compact) CPU_REVAMPED_FORM="$2" ;;
+  *) CPU_REVAMPED_FORM=full ;;
+  esac
   cpu_revamped_load || return
   cpu_revamped_now
   cpu_revamped_limit
@@ -1051,6 +1139,21 @@ cpu_revamped_status() {
     revamped_cache_refresh_if_stale percent "${CPU_REVAMPED_LIMIT}" cpu_revamped_refresh || :
   fi
   cpu_revamped_show "$1"
+}
+
+cpu_revamped_publish_forms() {
+  CPU_REVAMPED_FORM=full
+  cpu_revamped_output "$1"
+  revamped_publish_add "@cpu_revamped_out_$1" "${CPU_REVAMPED_OUT}"
+  case " ${CPU_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for CPU_REVAMPED_FORM in medium compact; do
+    cpu_revamped_output "$1"
+    revamped_publish_add "@cpu_revamped_out_$1_${CPU_REVAMPED_FORM}" "${CPU_REVAMPED_OUT}"
+  done
+  CPU_REVAMPED_FORM=full
 }
 
 cpu_revamped_publish() {
@@ -1065,8 +1168,7 @@ cpu_revamped_publish() {
     cpu_revamped_publish_rest="${cpu_revamped_publish_rest#"${cpu_revamped_publish_metric}"}"
     cpu_revamped_publish_rest="${cpu_revamped_publish_rest# }"
     [ -n "${cpu_revamped_publish_metric}" ] || continue
-    cpu_revamped_output "${cpu_revamped_publish_metric}"
-    revamped_publish_add "@cpu_revamped_out_${cpu_revamped_publish_metric}" "${CPU_REVAMPED_OUT}"
+    cpu_revamped_publish_forms "${cpu_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }
@@ -1125,10 +1227,10 @@ cpu_revamped_plan_keys() {
 cpu_revamped_replaced() {
   revamped_publish_breakpoints "${CPU_REVAMPED_S_breakpoints}"
   if [ "${CPU_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" '#{E:@cpu_revamped_out_' '}' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" '#{E:@cpu_revamped_out_' '}' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}" "${CPU_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" "#(${CPU_REVAMPED_JOB} status " ')' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{cpu_' "${CPU_REVAMPED_METRICS}" "#(${CPU_REVAMPED_JOB} status " ')' "${CPU_REVAMPED_S_medium}" "${CPU_REVAMPED_S_compact}" "${CPU_REVAMPED_SHORT}" ' '
 }
 
 cpu_revamped_used() {
