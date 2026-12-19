@@ -333,6 +333,25 @@ settled() {
   holds out_percentage_compact "80%%"
 }
 
+@test "plan - the daemon publishes a placeholder without short forms in its full form only" {
+  # Arrange
+  linux_host
+  option published "icon"
+  option low_icon 'I'
+  option medium_icon 'I'
+  option high_icon 'I'
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_icon "I"
+  run sent '@cpu_revamped_out_icon_'
+  [[ "${output}" == "0" ]]
+}
+
 @test "plan - the popup opens btop when it is installed, at the size the options give" {
   # Arrange
   quiet btop ':'
