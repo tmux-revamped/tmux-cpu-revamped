@@ -310,6 +310,19 @@ stored() {
   [[ "${output}" == "54°" ]]
 }
 
+@test "cpu - the compact form keeps a temperature whose format does not end in the unit" {
+  # Arrange
+  sampled 42 999999
+  option temp 54
+  option temp_format '%s deg'
+
+  # Act
+  status_of "temp compact"
+
+  # Assert
+  [[ "${output}" == "54 deg" ]]
+}
+
 @test "cpu - the compact form cuts a clock to its figure and the unit's first letter" {
   # Arrange
   sampled 42 999999
