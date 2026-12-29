@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.0](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.2...v3.2.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([e2ddbbf](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/e2ddbbfe722cfd1a2033a73672f16a2897164a1b))
+* offer no file after a fish option's value ([19244df](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/19244df0880ae0231072b0c8ec0d3bf31079b160))
+
+### Features
+
+* draw shorter cpu forms on narrow clients ([e112d7f](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/e112d7fbb603332aa57004e7e95ee08a652c12a3))
+* drop detail placeholders on narrow clients ([03639dd](https://github.com/tmux-revamped/tmux-cpu-revamped/commit/03639dd56e6a2af801193ead6df86312a4444281))
+
 ## [3.1.2](https://github.com/tmux-revamped/tmux-cpu-revamped/compare/v3.1.1...v3.1.2) (2026-11-30)
 
 ### Bug Fixes
